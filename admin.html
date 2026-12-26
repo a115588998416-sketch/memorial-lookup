@@ -37,16 +37,17 @@
 <label>密碼<input id="password" required type="password" autocomplete="off" placeholder="請輸入密碼"></label>
 <label id="activationBox" hidden>一次性啟用碼<input id="activation" type="password" autocomplete="off"><small>首次登入請輸入「登入設定」工作表 B2 的啟用碼，再按登入。</small></label><div class="err" id="fail"  role="alert"></div><button class="go">登入</button></div></form>
 <section class="card" id="desk" hidden>
-<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=bulk8" id="guestLink">前往訪客查詢 ↗</a></div>
+<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=cloud9" id="guestLink">前往訪客查詢 ↗</a></div>
 <div class="tools"><button id="upload">↑ 上傳 Excel</button><button id="download">↓ 下載最新名冊</button><button class="go" id="add">＋ 新增資料</button></div>
 <input id="file" type="file" accept=".xlsx" hidden>
 <p class="muted">可直接上傳整份 Excel。下載含私人聯絡資料，請妥善保管。</p>
 <div id="msg" role="status"></div>
 <div class="bar" style="margin-top:18px"><div class="search"><input type="search" id="q" placeholder="搜尋編號、姓名、電話或地址" aria-label="搜尋名冊" autocomplete="off"></div><button id="batch" aria-controls="bulkPanel" aria-expanded="false">批次刪除</button><button id="trash">已刪除</button></div>
+<div id="trashTools" class="bar" style="margin-top:12px" hidden><span class="muted" id="trashInfo"></span><button class="red" id="emptyTrash">清空垃圾桶</button></div>
 <div id="bulkPanel" hidden><label class="scope"><input type="checkbox" id="allMatches"><span id="scope"></span></label><span role="status" id="selectedCount"></span><button id="applyBatch" disabled>刪除所選</button></div>
 <div id="list"></div>
 <div class="bar pager" style="margin-top:12px"><span id="page"></span><div class="row"><button id="prev">上一頁</button><button id="next">下一頁</button></div></div></section>
-<footer id="foot"></footer><div class="back"><a href="./?v=bulk8" id="guestBack">← 返回訪客查詢</a></div></main>
+<footer id="foot"></footer><div class="back"><a href="./?v=cloud9" id="guestBack">← 返回訪客查詢</a></div></main>
 <dialog id="modal" aria-labelledby="heading"><form id="action" method="post"><h2 id="heading"></h2><div id="fields"></div><div class="err" id="error" role="alert"></div><div class="actions"><button type="button" id="cancel">取消</button><button id="ok" class="go">確定</button></div></form></dialog><div id="busy" hidden><span>處理中，請稍候…</span></div>
 <script>/*The MIT License (MIT)
 
@@ -145,7 +146,7 @@ SOFTWARE.*/
 const endpoint='https://script.google.com/macros/s/AKfycbwylpPtmbadjH-5fweeGLvfJElwFuuTnLHOYjaQzGp_hC37VqXBF-CpthCuhsfNZXWPaQ/exec',cloud=!!endpoint;
 const normalizeFull=s=>s.normalize('NFKC').replace(/\s+/gu,'').toLowerCase();
 async function request(cmd,arg){
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),cmd==="save"?100000:45000);
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),['save','emptyTrash'].includes(cmd)?100000:45000);
  let r;
  try{
   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({cmd,arg}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:ctrl.signal});
@@ -186,6 +187,58 @@ function contactDetails(v){
  const cols=['主聯絡人','聯絡電話','聯絡地址'];
  return '<div class="contacts">'+cols.map((title,i)=>'<div><small>'+title+'</small><span'+(v[i+4]?'':' class="empty"')+'>'+esc(v[i+4]||'未填寫')+'</span></div>').join('')+'</div>';
 }
+const sessionKey='memorial-lookup.active.v9';
+let version=0,remembered=false;
+function forgetSession(){
+ try{sessionStorage.removeItem(sessionKey)}catch{}
+ remembered=false;
+}
+function rememberSession(){
+ if(version<9||!active||!token||initialPass)return;
+ try{sessionStorage.setItem(sessionKey,token);remembered=true}
+ catch{remembered=false}
+}
+async function resumeSession(){
+ let previous;try{previous=sessionStorage.getItem(sessionKey)}catch{return}
+ if(!previous||!/^[a-f0-9]{64}$/.test(previous)||waiting||active)return;
+ const stamp=generation;
+ $('login').hidden=true;$('busy').querySelector('span').textContent='正在恢復登入…';indicate(true);
+ try{
+  const r=await request('resume',{token:previous});
+  if(stamp!==generation)return;
+  must(r.version>=9&&Array.isArray(r.db?.rows)&&r.salt,'請重新登入。');
+  token=previous;version=r.version;salt=r.salt;db=r.db;enter()
+ }catch(e){
+  if(stamp!==generation)return;
+  if(/登入|密碼/.test(e.message))forgetSession();
+  $('login').hidden=false;txt('fail',/登入|密碼/.test(e.message)?'登入已失效，請重新登入。':'暫時無法恢復登入，請重新整理或再次登入。')
+ }finally{
+  indicate(false);$('busy').querySelector('span').textContent='處理中，請稍候…'
+ }
+}
+function refreshTrashTools(deleted){
+ $('trashTools').hidden=!trash||picking;
+ $('emptyTrash').disabled=!deleted||!!norm($('q').value);
+ txt('emptyTrash','清空垃圾桶（'+deleted+' 筆）');
+ txt('trashInfo',norm($('q').value)?'要清空垃圾桶，請先清除搜尋條件。':'清空後無法在網站還原。');
+}
+$('emptyTrash').onclick=()=>{
+ if(!active||!trash||picking||waiting||norm($('q').value))return;
+ if(version<9){txt('msg','請先將 Google Apps Script 更新至第 9 版，再重新登入。');return}
+ const count=db.rows.filter(r=>r.deleted).length,rev=db.rev;
+ if(!count)return;
+ const stamp=generation;
+ dialog('確定清空垃圾桶？','<p class="batchSummary">將永久移除垃圾桶內的 '+count+' 筆資料。</p><p>網站及試算表目前的名冊都會移除這些資料，無法再由網站還原。其餘 '+(db.rows.length-count)+' 筆有效資料不受影響。</p><label class="stack">請輸入「清空」確認<input id="purgeText" autocomplete="off" required placeholder="清空"></label>','永久刪除 '+count+' 筆',async()=>{
+  const confirm=$('purgeText').value.trim();
+  must(confirm==='清空','請輸入「清空」兩個字。');
+  const result=await rpc('emptyTrash',{rev,count,confirm});
+  if(!active||stamp!==generation)return;
+  must(result.removed===count&&Array.isArray(result.db?.rows),'請重新整理以核對清空結果。');
+  db=result.db;view(true);txt('msg','垃圾桶已清空，共移除 '+count+' 筆。')
+ },true);
+ $('cancel').focus()
+};
+
 let picking=false,matching=[],picked=new Set();
 function stopPicking(){
  picking=false;matching=[];picked.clear();
@@ -264,7 +317,7 @@ function view(reset=false){
  const key=norm($('q').value),show=rows.filter(r=>!!r.deleted===trash&&(!key||r.v.some(v=>norm(v).includes(key))));
  const pages=Math.max(1,Math.ceil(show.length/10));page=Math.min(pages-1,Math.max(0,page));
  $('list').innerHTML=show.slice(page*10,page*10+10).map(({v})=>'<div class="item">'+referenceCell(v[0])+'<div><small>陽上</small>'+esc(v[1]||'未填寫')+'</div><div><small>'+(v[3]?'往生者':'牌位主文')+'</small>'+esc(v[3]||v[2]||'未填寫')+'</div><div class="row" data-id="'+esc(v[0])+'">'+(trash?'<button data-cmd="restore">還原</button>':'<button data-cmd="edit">修改</button><button class="red" data-cmd="delete">刪除</button>')+'</div>'+contactDetails(v)+'</div>').join('')||'<p class="note">'+(key?'找不到符合的資料。':trash?'目前沒有已刪除的資料。':'尚無資料。請上傳 Excel 或新增一筆資料。')+'</p>';
- matching=show.map(r=>r.v[0]);refreshBatch();
+ refreshTrashTools(deleted);matching=show.map(r=>r.v[0]);refreshBatch();
  txt('page','共 '+show.length+' 筆　'+(page+1)+' / '+pages+' 頁');$('prev').disabled=!page;$('next').disabled=page+1>=pages
 }
 async function update(change,message){
@@ -398,7 +451,7 @@ async function exportBook(ev={name:"法會",rows:db.rows}){
  txt('msg','已產生 Excel，共 '+ev.rows.filter(r=>!r.deleted).length+' 筆。')
 }
 $('download').onclick=()=>job(exportBook);
-$('help').onclick=()=>dialog('操作提示','<p>1. 按「新增資料」，或直接上傳整份 Excel。核對預覽後再匯入。</p><p>2. 陽上及往生者可用全名查詢。沒有往生者姓名時，會嘗試從主文辨識，請以核對後的姓名為準。</p><p>3. 按「修改」可變更資料。刪除後可從「已刪除」還原。卷首位置代碼只供內部核對。</p><p>按「批次刪除」可跨頁勾選。要刪除全部，先清空搜尋欄，再勾「全選所有頁」。有搜尋條件時，全選只會選到相符資料。到「已刪除」按「批次還原」可一次復原多筆。</p><p>4. 按「下載最新名冊」可取得所有有效資料，內含聯絡資訊，請勿公開。</p>','知道了',async()=>{});
+$('help').onclick=()=>dialog('操作提示','<p>1. 按「新增資料」，或直接上傳整份 Excel。核對預覽後再匯入。</p><p>2. 陽上及往生者可用全名查詢。沒有往生者姓名時，會嘗試從主文辨識，請以核對後的姓名為準。</p><p>3. 按「修改」可變更資料。刪除後可從「已刪除」還原。卷首位置代碼只供內部核對。</p><p>按「批次刪除」可跨頁勾選。要刪除全部，先清空搜尋欄，再勾「全選所有頁」。有搜尋條件時，全選只會選到相符資料。到「已刪除」按「批次還原」可一次復原多筆。清空垃圾桶後將無法從網站還原，原編號可重新使用。</p><p>4. 按「下載最新名冊」可取得所有有效資料，內含聯絡資訊，請勿公開。</p>','知道了',async()=>{});
 let salt,key,token='',initialPass=false;
 const freshSalt=()=>b64(crypto.getRandomValues(new Uint8Array(16)));
 async function derive(password,s){
@@ -415,14 +468,19 @@ function resetKeys(){db=null;key=null;token='';salt=null;initialPass=false}
 let lastPing=0;
 function touch(){if(cloud&&active&&Date.now()-lastPing>180000){lastPing=Date.now();const stamp=generation;rpc('touch').catch(()=>{if(stamp===generation)logout()})}clearTimeout(lockTimer);if(active)lockTimer=setTimeout(logout,900000)}
 function logout(){
+ forgetSession();
  if(cloud&&token)rpc('logout').catch(()=>{});
+ conceal() 
+}
+function conceal(){
  stopPicking();generation++;active=false;resetKeys();clearTimeout(lockTimer);
  $('modal').close();$('fields').replaceChildren();$('desk').hidden=$('account').hidden=true;$('login').hidden=false;
  $('list').replaceChildren();$('login').reset();$('activationBox').hidden=true;$('q').value='';['msg','count','page','error','fail'].forEach(i=>txt(i,''));txt('title','管理員登入')
 }
 function enter(){
- active=true;lastPing=Date.now();initialPass=false;$('login').hidden=true;$('account').hidden=$('desk').hidden=false;
+ active=true;lastPing=Date.now();initialPass=false;rememberSession();$('login').hidden=true;$('account').hidden=$('desk').hidden=false;
  txt('title','名冊管理');view(true);touch();
+ txt('foot',version<9?'Google 後端更新至第 9 版後，即可清空垃圾桶及重整後保持登入。':remembered?'同一分頁重整可保持登入。閒置 15 分鐘會自動登出。':'無法使用分頁儲存空間，重整後需要重新登入。');
 }
 async function current(pass){return derive(pass,salt)}
 function changePassword(first){
@@ -434,7 +492,7 @@ function changePassword(first){
   if(cloud){
    const r=await rpc('change',{previous:prior,proof:k,salt:s});token=r.token;db=r.db
   }
-  salt=s;if(first)enter();txt('msg','密碼已更新。')
+  salt=s;if(first)enter();else rememberSession();txt('msg','密碼已更新。')
  })
 }
 $('change').onclick=()=>changePassword(false);
@@ -443,7 +501,7 @@ $('login').onsubmit=e=>{e.preventDefault();job(async()=>{
  must(user==='admin','帳號或密碼不正確。');
  must(globalThis.crypto?.subtle,'請在電腦用 Chrome 或 Edge 開啟此檔。');
  if(cloud){
-  const cfg=await rpc('config');salt=cfg.salt;
+  const cfg=await rpc('config');salt=cfg.salt;version=Number(cfg.version||7);
   const activation=$('activation').value.trim();
   $('activationBox').hidden=!cfg.first;
   if(cfg.first&&!activation){
@@ -458,7 +516,10 @@ $('login').onsubmit=e=>{e.preventDefault();job(async()=>{
  if(initialPass)changePassword(true);else enter()
 })};
 $('logout').onclick=logout;
-window.addEventListener('pagehide',logout);
+window.addEventListener('pagehide',()=>{conceal()});
+window.addEventListener('pageshow',e=>{if(e.persisted)resumeSession()});
+$('guestLink').addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;logout()});
+resumeSession();
 for(const t of ['click','keydown','input'])document.addEventListener(t,touch);
 txt('mode','雲端管理');
 txt('context','僅限授權管理員操作。');

@@ -65,7 +65,7 @@ function dual(on){$('second').hidden=!on;$('add').setAttribute('aria-expanded',S
 function showEntry(){$('rt').textContent='';$('guide').textContent='';$('entry').hidden=false;$('result').hidden=true;$('numbers').replaceChildren();window.scrollTo(0,0)}
 function clearAll(){$('search').reset();dual(false);$('tips').close();showEntry()}
 $('add').onclick=()=>{dual($('second').hidden);if(!$('second').hidden)q2.focus()};
-$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=bulk8')};
+$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=cloud9')};
 const slides=[
  '<h3>1　輸入一個姓名</h3><p>填陽上或往生者全名即可。略過「顯考」、「大人」等稱謂。</p><div class="preview">牌位上寫著「顯考王公小明大人」<div>往生者姓名<strong>王小明</strong></div></div>',
  '<h3>2　按「查詢編號」</h3><p>只填一個姓名就能查詢。遇到同名，可按「加入另一個姓名」縮小範圍。</p><div class="preview">陽上<strong>王小帥</strong>往生者<strong>王小明</strong></div>',
