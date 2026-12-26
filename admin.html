@@ -18,10 +18,10 @@
 <main>
 <form id="login" class="card" method="post"><h2>登入名冊管理</h2><p class="muted" id="hint">僅供測試，請使用虛構資料及測試專用密碼。</p><div class="stack">
 <label>帳號<input id="user" required autocomplete="username" placeholder="請輸入帳號"></label>
-<label>密碼<input id="password" required type="password" autocomplete="off" maxlength="128" placeholder="請輸入密碼"></label>
+<label>密碼<input id="password" required type="password" autocomplete="off" placeholder="請輸入密碼"></label>
 <div class="err" id="fail" role="alert"></div><button class="go">登入</button></div></form>
 <section class="card" id="desk" hidden>
-<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=single6" id="guestLink">前往訪客查詢 ↗</a></div>
+<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=single7" id="guestLink">前往訪客查詢 ↗</a></div>
 <div id="migration" hidden class="note">舊版試用資料尚未顯示陽上姓名。請核對陽上欄位後更新查詢。<br><button id="publish">更新訪客查詢</button></div>
 <button id="backup" hidden>下載舊資料中重複的編號</button><div class="tools"><button id="upload">↑ 上傳 Excel</button><button id="download">↓ 下載最新名冊</button><button class="go" id="add">＋ 新增資料</button></div>
 <input id="file" type="file" accept=".xlsx" hidden>
@@ -30,7 +30,7 @@
 <div class="bar" style="margin-top:18px"><div class="search"><input type="search" id="q" placeholder="搜尋編號、姓名、電話或地址" aria-label="搜尋名冊" autocomplete="off"></div><button id="trash">已刪除</button></div>
 <div id="list"></div>
 <div class="bar pager" style="margin-top:12px"><span id="page"></span><div class="row"><button id="prev">上一頁</button><button id="next">下一頁</button></div></div></section>
-<footer id="foot"></footer><div class="back"><a href="./?v=single6" id="guestBack">← 返回訪客查詢</a></div></main>
+<footer id="foot"></footer><div class="back"><a href="./?v=single7" id="guestBack">← 返回訪客查詢</a></div></main>
 <dialog id="modal" aria-labelledby="heading"><form id="action" method="post"><h2 id="heading"></h2><div id="fields"></div><div class="err" id="error" role="alert"></div><div class="actions"><button type="button" id="cancel">取消</button><button id="ok" class="go">確定</button></div></form></dialog><div id="busy" hidden><span>處理中，請稍候…</span></div>
 <script>/*The MIT License (MIT)
 
@@ -410,8 +410,8 @@ async function current(pass){
  }catch{throw Error('帳號或密碼不正確。')}
 }
 function changePassword(first){
- dialog(first?(cloud?'首次登入，請設定新密碼':'設定測試密碼'):'修改密碼','<p>至少 12 個字元，可使用中文短句。'+(cloud?'':'此密碼用來加密這個瀏覽器的試用資料，與 Google 帳號無關。請使用測試專用密碼。')+'</p><div class="stack">'+(first?'':'<label>目前密碼<input required type="password" autocomplete="current-password" id="old"></label>')+'<label>新密碼<input required type="password" maxlength="128" autocomplete="new-password" id="new"></label><label>再次輸入新密碼<input required type="password" maxlength="128" autocomplete="new-password" id="confirm"></label></div>','儲存密碼',async()=>{
-  const pw=$('new').value;must([...pw.trim()].length>=12,'請輸入至少 12 個字元。');must(pw===$('confirm').value,'兩次輸入的密碼不同。');
+ dialog(first?(cloud?'首次登入，請設定新密碼':'設定測試密碼'):'修改密碼','<p>密碼不可空白，建議使用不易猜到的長密碼。'+(cloud?'':'此密碼用來加密這個瀏覽器的試用資料，與 Google 帳號無關。請使用測試專用密碼。')+'</p><div class="stack">'+(first?'':'<label>目前密碼<input required type="password" autocomplete="current-password" id="old"></label>')+'<label>新密碼<input required type="password" autocomplete="new-password" id="new"></label><label>再次輸入新密碼<input required type="password" autocomplete="new-password" id="confirm"></label></div>','儲存密碼',async()=>{
+  const pw=$('new').value;must(pw.trim().length,'請輸入新密碼。');if(cloud)must(pw!=='0000','請將預設密碼改成其他密碼。');must(pw===$('confirm').value,'兩次輸入的密碼不同。');
   const prior=first?null:await current($('old').value);
   must(first||pw!==$('old').value,'請換一個新密碼。');
   const s=freshSalt(),k=await derive(pw,s);
@@ -433,7 +433,7 @@ $('login').onsubmit=e=>{e.preventDefault();job(async()=>{
   const r=await rpc('login',{user,proof:cfg.first?pw:await derive(pw,salt)});
   token=r.token;initialPass=r.first;db=r.db
  }else if(!localStorage.getItem(storeKey)){
-  must(pw==='0000','帳號或密碼不正確。');db=initial();initialPass=true
+  must(pw==='0000','帳號或密碼不正確。');db=initial();salt=freshSalt();key=await derive(pw,salt);db.rev=1;await writeLocal(db,key,salt,0);initialPass=false
  }else{
   const r=await current(pw);db=single(r.data);if(JSON.parse(localStorage.getItem(storeKey))?.lookup?.version!==6)db.legacy=true;key=r.k;salt=r.s;initialPass=false
  }
