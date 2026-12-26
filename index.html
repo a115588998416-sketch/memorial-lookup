@@ -35,7 +35,7 @@
 <button type="button" id="admin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>管理員登入</button></div></div>
 <div class="titleRow"><h1>查詢牌位編號</h1><button id="teach" type="button" aria-haspopup="dialog"><span aria-hidden="true">?</span> 怎麼查？</button></div></div></header>
 <main><div id="entry"><form class="sheet" autocomplete="off" id="search" novalidate>
-<label for="q">姓名</label><p id="explain">往生者或陽上，只要填一人的全名。</p>
+<label for="q">姓名</label><p id="explain">輸入往生者姓名或陽上全名，擇一即可。</p>
 <input id="q" maxlength="60" placeholder="請輸入姓名" aria-describedby="explain" enterkeyhint="search">
 <button class="link" type="button" id="add" aria-controls="second" aria-expanded="false">＋ 加入另一個姓名（選填）</button>
 <div id="second" hidden><label for="q2">另一位的姓名（選填）</label><p>一位填陽上，一位填往生者，順序不限。</p><input id="q2" maxlength="60" placeholder="請輸入另一位的姓名"></div>
@@ -69,9 +69,9 @@ function dual(on){$('second').hidden=!on;$('add').setAttribute('aria-expanded',S
 function showEntry(){$('rt').textContent='';$('guide').textContent='';$('entry').hidden=false;$('result').hidden=true;$('numbers').replaceChildren();window.scrollTo(0,0)}
 function clearAll(){$('search').reset();dual(false);$('tips').close();showEntry()}
 $('add').onclick=()=>{dual($('second').hidden);if(!$('second').hidden)q2.focus()};
-$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=names10')};
+$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=pages11')};
 const slides=[
- '<h3>1　輸入一個姓名</h3><p>填陽上或往生者全名即可。略過「顯考」、「大人」等稱謂。</p><div class="preview">牌位上寫著「顯考王公小明大人」<div>往生者姓名<strong>王小明</strong></div></div>',
+ '<h3>1　輸入一個姓名</h3><p>輸入「王小明」即可，姓名中間的「公」可以略過。也可以分開輸入「王 小 明」。</p><div class="preview">牌位上寫著「顯考王公小明大人」<div>往生者姓名<strong>王小明</strong></div></div>',
  '<h3>2　按「查詢編號」</h3><p>輸入「王小明」或「王小帥」其中一人就可以。若同名，會列出所有相符的編號及陽上。</p><div class="preview">陽上<strong>王小帥</strong>往生者<strong>王小明</strong></div>',
  '<h3>3　核對陽上，再記下編號</h3><p>例如查「王小明」找到兩筆，陽上是「王小帥」的那筆，編號就是 A-901。</p><div class="preview"><div class="pair"><strong>A-901</strong>陽上　王小帥</div><div class="pair"><strong>B-902</strong>陽上　王小美</div></div><p>查完按「完成並清除」。</p>'
 ];
@@ -95,8 +95,8 @@ async function lookup(name,other){
 }
 $('search').onsubmit=async e=>{
  e.preventDefault();const first=normalizeFull(q.value),second=$('second').hidden?'':normalizeFull(q2.value);
- if(!first&&!second||first&&first.length<2)return err('請輸入完整姓名，至少兩個字。',q);
- if(second&&second.length<2)return err('請輸入另一位的全名，或將選填欄位留白。',q2);
+ if(!first&&!second||first&&Array.from(first).length<2)return err('請輸入姓名，至少兩個字。',q);
+ if(second&&Array.from(second).length<2)return err('請輸入至少兩個字，或將選填欄位留白。',q2);
  const a=first||second,b=first?second:'';
  const mark=++serial;$('send').disabled=true;$('send').textContent='查詢中…';$('err').textContent='';
  try{

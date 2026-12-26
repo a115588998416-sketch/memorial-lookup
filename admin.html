@@ -28,7 +28,21 @@
 .confirmAll{color:#8e2c20;background:#fff1ea;border-radius:10px;padding:12px}
 .batchSummary{font-weight:bold;font-size:19px;color:#193d34}
 @media(max-width:710px){#list.picking .item{grid-template-columns:minmax(0,1fr)}#bulkPanel{padding:8px 10px;gap:6px}#selectedCount{margin:0 auto 0 0}#bulkPanel label{width:100%}#applyBatch{padding-inline:10px}.pick{grid-column:1/-1}}
-</style></head><body>
+.rosterNav{margin-top:14px;padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;scroll-margin-top:12px;font-variant-numeric:tabular-nums}
+#navTop{padding-bottom:0}
+#navBottom{border-top:1px solid #d4e1da;padding-bottom:0}
+.navState{line-height:1.6;font-size:17px}
+.navButtons,.jumpPage,.jumpPage label{display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
+.rosterNav button{min-height:46px;padding:7px 12px;white-space:nowrap}
+.rosterNav button:disabled{opacity:1;color:#82958d;background:#f5f7f6;border-color:#d7e0dc}
+.jumpPage input{min-height:46px;width:72px;padding:5px;text-align:center;font-size:19px;font-weight:600}
+.jumpPage input[aria-invalid=true]{border-color:#ab3b23;background:#fff9f5}
+.pageError{flex-basis:100%;color:#913527;text-align:right;font-size:16px}
+.pageError:empty{display:none}
+@media(max-width:975px){.navState{flex:1 0 100%;text-align:center}.rosterNav{justify-content:center;gap:10px 18px}}
+@media(max-width:710px){.navButtons{flex:1 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.rosterNav button{padding:6px 3px;font-size:16px}.jumpPage .go{padding-inline:16px}.pageError{text-align:center}.rosterNav{gap:8px}.jumpPage input{width:78px}}
+@media(max-width:379px){.navButtons{grid-template-columns:repeat(2,minmax(0,1fr))}.navButtons [data-to=last]{grid-area:1/2}}
+textarea#f2{display:block;width:100%;border:1px solid #95ada4;border-radius:10px;background:white;color:inherit;padding:10px 12px;font:inherit;font-weight:400;resize:vertical;margin-top:5px}</style></head><body>
 <header><div class="wrap"><div class="bar"><div class="brand"><svg viewBox="0 0 52 40" fill="none" stroke="#ecd8a4" stroke-width="2" aria-hidden="true"><path d="M26 36Q7 20 26 2Q45 20 26 36ZM26 36Q4 32 5 10Q18 13 26 36Q34 13 47 10Q48 32 26 36ZM26 36Q7 40 1 24L9 25M26 36Q45 40 51 24L43 25"/></svg>法會名冊</div><span id="mode" class="badge"></span><div id="account" hidden class="row"><button id="help">操作提示</button><button id="change">修改密碼</button><button id="logout">登出</button></div></div>
 <h1 id="title">管理員登入</h1><p id="context"></p></div></header>
 <main>
@@ -37,17 +51,26 @@
 <label>密碼<input id="password" required type="password" autocomplete="off" placeholder="請輸入密碼"></label>
 <label id="activationBox" hidden>一次性啟用碼<input id="activation" type="password" autocomplete="off"><small>首次登入請輸入「登入設定」工作表 B2 的啟用碼，再按登入。</small></label><div class="err" id="fail"  role="alert"></div><button class="go">登入</button></div></form>
 <section class="card" id="desk" hidden>
-<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=names10" id="guestLink">前往訪客查詢 ↗</a></div>
+<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=pages11" id="guestLink">前往訪客查詢 ↗</a></div>
 <div class="tools"><button id="upload">↑ 上傳 Excel</button><button id="download">↓ 下載最新名冊</button><button class="go" id="add">＋ 新增資料</button></div>
 <input id="file" type="file" accept=".xlsx" hidden>
 <p class="muted">可直接上傳整份 Excel。下載含私人聯絡資料，請妥善保管。</p>
 <div id="msg" role="status"></div>
 <div class="bar" style="margin-top:18px"><div class="search"><input type="search" id="q" placeholder="搜尋編號、姓名、電話或地址" aria-label="搜尋名冊" autocomplete="off"></div><button id="batch" aria-controls="bulkPanel" aria-expanded="false">批次刪除</button><button id="trash">已刪除</button></div>
 <div id="trashTools" class="bar" style="margin-top:12px" hidden><span class="muted" id="trashInfo"></span><button class="red" id="emptyTrash">清空垃圾桶</button></div>
+<nav class="rosterNav" id="navTop" aria-label="名冊上方換頁" tabindex="-1" hidden>
+<span class="navState" id="pageTop" role="status"></span>
+<div class="navButtons"><button type="button"  data-to="first">第一頁</button><button type="button"  data-to="prev">上一頁</button><button type="button"  data-to="next">下一頁</button><button type="button"  data-to="last">最後一頁</button></div>
+<form class="jumpPage" novalidate><label>跳到第<input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" aria-label="目標頁碼" aria-describedby="errorTop">頁</label><button class="go" type="submit">前往</button></form>
+<div id="errorTop" class="pageError" role="alert"></div></nav>
 <div id="bulkPanel" hidden><label class="scope"><input type="checkbox" id="allMatches"><span id="scope"></span></label><span role="status" id="selectedCount"></span><button id="applyBatch" disabled>刪除所選</button></div>
 <div id="list"></div>
-<div class="bar pager" style="margin-top:12px"><span id="page"></span><div class="row"><button id="prev">上一頁</button><button id="next">下一頁</button></div></div></section>
-<footer id="foot"></footer><div class="back"><a href="./?v=names10" id="guestBack">← 返回訪客查詢</a></div></main>
+<nav class="rosterNav" id="navBottom" aria-label="名冊下方換頁" tabindex="-1" hidden>
+<span class="navState" id="page" ></span>
+<div class="navButtons"><button type="button" id="first" data-to="first">第一頁</button><button type="button" id="prev" data-to="prev">上一頁</button><button type="button" id="next" data-to="next">下一頁</button><button type="button" id="last" data-to="last">最後一頁</button></div>
+<form class="jumpPage" novalidate><label>跳到第<input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" aria-label="目標頁碼" aria-describedby="errorBottom">頁</label><button class="go" type="submit">前往</button></form>
+<div id="errorBottom" class="pageError" role="alert"></div></nav></section>
+<footer id="foot"></footer><div class="back"><a href="./?v=pages11" id="guestBack">← 返回訪客查詢</a></div></main>
 <dialog id="modal" aria-labelledby="heading"><form id="action" method="post"><h2 id="heading"></h2><div id="fields"></div><div class="err" id="error" role="alert"></div><div class="actions"><button type="button" id="cancel">取消</button><button id="ok" class="go">確定</button></div></form></dialog><div id="busy" hidden><span>處理中，請稍候…</span></div>
 <script>/*The MIT License (MIT)
 
@@ -166,7 +189,7 @@ const unnumbered=['位置代碼','陽上署名','牌位主文','版組','右起�
 const unnumberedId=x=>/^U\d+-\d+$/.test(x);
 const idOK=x=>/^[A-Z]-\d{3}$/.test(x)||unnumberedId(x);
 function supportedId(id){
- if(version<10&&/^[C-Z]-/.test(id))throw Error('Google 後端尚未支援 '+id+'。請更新至第 10 版，再重新整理管理員頁面。')
+ if(version<10&&/^[C-Z]-/.test(id))throw Error('Google 後端尚未支援 '+id+'。請更新至第 11 版，再重新整理管理員頁面。')
 }
 const norm=x=>x.normalize('NFKC').replace(/\s+/g,'').toLowerCase();
 const txt=(id,t)=>$(id).textContent=t;
@@ -228,7 +251,7 @@ function refreshTrashTools(deleted){
 }
 $('emptyTrash').onclick=()=>{
  if(!active||!trash||picking||waiting||norm($('q').value))return;
- if(version<9){txt('msg','請先將 Google Apps Script 更新至第 10 版，再重新登入。');return}
+ if(version<9){txt('msg','請先將 Google Apps Script 更新至第 11 版，再重新登入。');return}
  const count=db.rows.filter(r=>r.deleted).length,rev=db.rev;
  if(!count)return;
  const stamp=generation;
@@ -249,9 +272,51 @@ function stopPicking(){
  $('bulkPanel').hidden=true;$('list').classList.remove('picking');
  $('batch').setAttribute('aria-expanded','false');
 }
-function movePage(step){
- page+=step;view();
- (picking?$('bulkPanel'):$('list')).scrollIntoView({block:'start'})
+const navs=[$('navTop'),$('navBottom')];
+let pageCount=1;
+function setPageError(nav,message=''){
+ nav.querySelector('.pageError').textContent=message;
+ nav.querySelector('input').setAttribute('aria-invalid',String(!!message))
+}
+function updatePager(count,total){
+ pageCount=total;
+ for(const nav of navs){
+  nav.hidden=nav===$('navTop')&&total===1;
+  nav.querySelector('.navState').textContent=count?'共 '+count+' 筆　 第 '+(page+1)+' / '+total+' 頁':'共 0 筆';
+  nav.querySelector('.navButtons').hidden=nav.querySelector('form').hidden=total===1;
+  for(const button of nav.querySelectorAll('[data-to]')){
+   const back=['first','prev'].includes(button.dataset.to);
+   button.disabled=back?page===0:page===total-1;
+  }
+  const input=nav.querySelector('input');
+  input.value=String(page+1);
+  setPageError(nav)
+ }
+}
+function goToPage(target){
+ if(!active||waiting)return;
+ page=Math.max(0,Math.min(pageCount-1,target));view();
+ const top=$('navTop');
+ top.focus({preventScroll:true});
+ top.scrollIntoView({block:'start'})
+}
+for(const nav of navs){
+ const field=nav.querySelector('input');
+ field.onfocus=()=>field.select();
+ field.oninput=()=>setPageError(nav);
+ nav.querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  const value=field.value.normalize('NFKC').trim(),number=Number(value);
+  if(!/^\d+$/.test(value)||number<1||number>pageCount){
+   setPageError(nav,'請輸入 1 到 '+pageCount+' 之間的整數頁碼。');
+   field.focus();field.select();return
+  }
+  goToPage(number-1)
+ };
+ nav.querySelector('.navButtons').onclick=e=>{
+  const target=e.target.dataset.to;
+  if(target)goToPage({first:0,prev:page-1,next:page+1,last:pageCount-1}[target])
+ }
 }
 function refreshBatch(){
  if(picked.size&&$('msg').textContent==='搜尋條件已變更，請重新勾選。')txt('msg','');
@@ -314,15 +379,37 @@ $('applyBatch').onclick=()=>{
  $('cancel').focus();
 };
 
+// Walk characters in order within one inscription. Never join two people's names.
+function tabletMatch_(body,query){
+ const chars=Array.from(query);
+ if(chars.length<2||chars.length>60||!/^([\p{L}\p{M}·・‧'’﹒-]+)$/u.test(query))return false;
+ if(chars.filter(ch=>/\p{L}/u.test(ch)).length<2)return false;
+ for(const part of body.normalize('NFKC').split(/[、，,;；／\/\n\r|。]+/u)){
+  const text=part.toLowerCase().replace(/\s+/gu,'')
+   .replace(/(?:歷代祖先|歷代先祖|歷代宗親|歷代祖宗|祖先|地基主|冤親債主|冤親債眾|無名嬰靈|孤魂|群靈|法界|眾生|無祀|宗親|歷代)/gu,'')
+   .replace(/^(?:顯祖考|顯祖妣|顯考|顯妣|故蓮友|先夫|先父|先母|先兄|先姐|先弟|胞兄|胞姊|胞姐|胞妹|胞弟|義母|義父|故友|故同事|故妻|先妻|祖父|祖母|外祖父|外祖母|故)/u,'')
+   .replace(/(?:太夫人|夫人|大人|居士|府君|先生|老師|老太太|法師|之靈位|之神位|之蓮位|之牌位|蓮位|靈位|神位|牌位)+$/u,'');
+  if(!text||/氏$|電話|地址|手機|聯絡|巷|路段|街道|號樓/.test(text))continue;
+  let start=0,found=true;
+  for(const ch of chars){
+   const pos=text.indexOf(ch,start);
+   if(pos<0){found=false;break}
+   start=pos+ch.length
+  }
+  if(found)return true
+ }
+ return false
+}
+
 function view(reset=false){
  if(reset){stopPicking();page=0;trash=false;$('q').value=''}
  const rows=db.rows,deleted=rows.filter(r=>r.deleted).length;
  txt('count','有效 '+(rows.length-deleted)+' 筆');txt('trash',trash?'返回名冊':'已刪除（'+deleted+'）');
- const key=norm($('q').value),show=rows.filter(r=>!!r.deleted===trash&&(!key||r.v.some(v=>norm(v).includes(key))));
+ const key=norm($('q').value),show=rows.filter(r=>!!r.deleted===trash&&(!key||r.v.some(v=>norm(v).includes(key))||tabletMatch_(r.v[2],key)));
  const pages=Math.max(1,Math.ceil(show.length/10));page=Math.min(pages-1,Math.max(0,page));
- $('list').innerHTML=show.slice(page*10,page*10+10).map(({v})=>'<div class="item">'+referenceCell(v[0])+'<div><small>陽上</small>'+esc(v[1]||'未填寫')+'</div><div><small>'+(v[3]?'往生者':'牌位主文')+'</small>'+esc(v[3]||v[2]||'未填寫')+'</div><div class="row" data-id="'+esc(v[0])+'">'+(trash?'<button data-cmd="restore">還原</button>':'<button data-cmd="edit">修改</button><button class="red" data-cmd="delete">刪除</button>')+'</div>'+contactDetails(v)+'</div>').join('')||'<p class="note">'+(key?'找不到符合的資料。':trash?'目前沒有已刪除的資料。':'尚無資料。請上傳 Excel 或新增一筆資料。')+'</p>';
+ $('list').innerHTML=show.slice(page*10,page*10+10).map(({v})=>'<div class="item">'+referenceCell(v[0])+'<div><small>陽上</small>'+esc(v[1]||'未填寫')+'</div><div><small>'+(v[2]||!v[3]?'牌位主文':'往生者')+'</small>'+esc(v[2]||v[3]||'未填寫')+(v[2]&&v[3]&&v[2]!==v[3]?'<small>補充姓名</small>'+esc(v[3]):'')+'</div><div class="row" data-id="'+esc(v[0])+'">'+(trash?'<button data-cmd="restore">還原</button>':'<button data-cmd="edit">修改</button><button class="red" data-cmd="delete">刪除</button>')+'</div>'+contactDetails(v)+'</div>').join('')||'<p class="note">'+(key?'找不到符合的資料。':trash?'目前沒有已刪除的資料。':'尚無資料。請上傳 Excel 或新增一筆資料。')+'</p>';
  refreshTrashTools(deleted);matching=show.map(r=>r.v[0]);refreshBatch();
- txt('page','共 '+show.length+' 筆　'+(page+1)+' / '+pages+' 頁');$('prev').disabled=!page;$('next').disabled=page+1>=pages
+ updatePager(show.length,pages)
 }
 async function update(change,message){
  const next=JSON.parse(JSON.stringify(db));change(next.rows,next);
@@ -330,13 +417,13 @@ async function update(change,message){
  await save(next);if(!active)return;
  db=next;view(true);txt('msg',message)
 }
-$('prev').onclick=()=>movePage(-1);$('next').onclick=()=>movePage(1);
+
 $('q').oninput=()=>{if(picked.size){picked.clear();txt('msg','搜尋條件已變更，請重新勾選。')}page=0;view()};$('trash').onclick=()=>{stopPicking();trash=!trash;page=0;$('q').value='';view();txt('msg','')};
 function edit(record){
  const v=record?.v||names.map(()=>'');
- const label=['編號','陽上姓名','牌位主文','往生者姓名','主聯絡人','聯絡電話','聯絡地址'];
- const field=i=>'<label>'+label[i]+'<input id="f'+i+'" value="'+esc(v[i])+'" maxlength="1500" autocomplete="off" '+(i===0?'required placeholder="例如 C-001（A 至 Z）" '+(record?'readonly':''):'')+'></label>';
- dialog(record?'查看與修改':'新增資料','<p>陽上姓名會顯示在訪客查詢結果，請勿填入電話或地址。多人用「、」隔開。</p><div class="stack">'+[0,1,3,2].map(field).join('')+'<div class="two">'+field(4)+field(5)+'</div>'+field(6)+'</div>',record?'儲存修改':'確認新增',async()=>{
+ const label=['編號','陽上姓名','牌位主文（含往生者姓名）','補充往生者姓名（選填）','主聯絡人','聯絡電話','聯絡地址'];
+ const field=i=>i===2?'<label>'+label[i]+'<textarea id="f2" rows="2" maxlength="1500" placeholder="例如 顯考王公小明大人">'+esc(v[i])+'</textarea></label>':'<label>'+label[i]+'<input id="f'+i+'" value="'+esc(v[i])+'" maxlength="1500" autocomplete="off" '+(i===0?'required placeholder="例如 C-001（A 至 Z）" '+(record?'readonly':''):'')+'></label>';
+ dialog(record?'查看與修改':'新增資料','<p>陽上姓名會顯示在訪客查詢結果，請勿填入電話或地址。多人用「、」或「／」隔開。</p>'+(version>=11?'<p>主文已有往生者姓名，就不用重填。</p>':'<p>訪客查詢目前使用舊版規則。更新 Google 後端到第 11 版，即可直接查主文。</p>')+'<div class="stack">'+[0,1,2,3].map(field).join('')+'<div class="two">'+field(4)+field(5)+'</div>'+field(6)+'</div>',record?'儲存修改':'確認新增',async()=>{
   const nv=v.slice();for(let i=0;i<7;i++)nv[i]=$('f'+i).value.trim();nv[0]=nv[0].normalize('NFKC').toUpperCase();
   must(idOK(nv[0]),'請輸入一個英文字母、連字號和三位數字，例如 C-001，或輸入卷首位置代碼。');
   supportedId(nv[0]);
@@ -457,7 +544,7 @@ async function exportBook(ev={name:"法會",rows:db.rows}){
  txt('msg','已產生 Excel，共 '+ev.rows.filter(r=>!r.deleted).length+' 筆。')
 }
 $('download').onclick=()=>job(exportBook);
-$('help').onclick=()=>dialog('操作提示','<p>1. 編號可用 A 到 Z，例如 C-001、D-002。按「新增資料」，或直接上傳整份 Excel。核對預覽後再匯入。</p><p>2. 陽上及往生者可用全名查詢。沒有往生者姓名時，會嘗試從主文辨識，請以核對後的姓名為準。</p><p>3. 按「修改」可變更資料。刪除後可從「已刪除」還原。卷首位置代碼只供內部核對。</p><p>按「批次刪除」可跨頁勾選。要刪除全部，先清空搜尋欄，再勾「全選所有頁」。有搜尋條件時，全選只會選到相符資料。到「已刪除」按「批次還原」可一次復原多筆。清空垃圾桶後將無法從網站還原，原編號可重新使用。</p><p>4. 按「下載最新名冊」可取得所有有效資料，內含聯絡資訊，請勿公開。</p>','知道了',async()=>{});
+$('help').onclick=()=>dialog('操作提示','<p>1. 編號可用 A 到 Z，例如 C-001、D-002。按「新增資料」，或直接上傳整份 Excel。核對預覽後再匯入。</p><p>2. 陽上用全名。查往生者可依序輸入主文中的姓名，例如「王小明」可找到「顯考王公小明大人」。訪客查主文需使用第 11 版後端。</p><p>3. 按「修改」可變更資料。刪除後可從「已刪除」還原。卷首位置代碼只供內部核對。</p><p>清單上下方都能換頁。輸入頁碼按「前往」或 Enter，也可以直接按「最後一頁」。</p><p>按「批次刪除」可跨頁勾選。要刪除全部，先清空搜尋欄，再勾「全選所有頁」。有搜尋條件時，全選只會選到相符資料。到「已刪除」按「批次還原」可一次復原多筆。清空垃圾桶後將無法從網站還原，原編號可重新使用。</p><p>4. 按「下載最新名冊」可取得所有有效資料，內含聯絡資訊，請勿公開。</p>','知道了',async()=>{});
 let salt,key,token='',initialPass=false;
 const freshSalt=()=>b64(crypto.getRandomValues(new Uint8Array(16)));
 async function derive(password,s){
@@ -481,12 +568,13 @@ function logout(){
 function conceal(){
  stopPicking();generation++;active=false;resetKeys();clearTimeout(lockTimer);
  $('modal').close();$('fields').replaceChildren();$('desk').hidden=$('account').hidden=true;$('login').hidden=false;
+ for(const nav of navs){nav.hidden=true;nav.querySelector('input').value='';nav.querySelector('.navState').textContent='';setPageError(nav)}
  $('list').replaceChildren();$('login').reset();$('activationBox').hidden=true;$('q').value='';['msg','count','page','error','fail'].forEach(i=>txt(i,''));txt('title','管理員登入')
 }
 function enter(){
  active=true;lastPing=Date.now();initialPass=false;rememberSession();$('login').hidden=true;$('account').hidden=$('desk').hidden=false;
  txt('title','名冊管理');view(true);touch();
- txt('foot',version<9?'Google 後端更新至第 10 版後，即可清空垃圾桶及重整後保持登入。':remembered?'同一分頁重整可保持登入。閒置 15 分鐘會自動登出。':'無法使用分頁儲存空間，重整後需要重新登入。');
+ txt('foot',version<9?'Google 後端更新至第 11 版後，即可清空垃圾桶及重整後保持登入。':remembered?'同一分頁重整可保持登入。閒置 15 分鐘會自動登出。':'無法使用分頁儲存空間，重整後需要重新登入。');
 }
 async function current(pass){return derive(pass,salt)}
 function changePassword(first){
