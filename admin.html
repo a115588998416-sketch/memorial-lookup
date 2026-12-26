@@ -37,7 +37,7 @@
 <label>密碼<input id="password" required type="password" autocomplete="off" placeholder="請輸入密碼"></label>
 <label id="activationBox" hidden>一次性啟用碼<input id="activation" type="password" autocomplete="off"><small>首次登入請輸入「登入設定」工作表 B2 的啟用碼，再按登入。</small></label><div class="err" id="fail"  role="alert"></div><button class="go">登入</button></div></form>
 <section class="card" id="desk" hidden>
-<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=prefix10" id="guestLink">前往訪客查詢 ↗</a></div>
+<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=names10" id="guestLink">前往訪客查詢 ↗</a></div>
 <div class="tools"><button id="upload">↑ 上傳 Excel</button><button id="download">↓ 下載最新名冊</button><button class="go" id="add">＋ 新增資料</button></div>
 <input id="file" type="file" accept=".xlsx" hidden>
 <p class="muted">可直接上傳整份 Excel。下載含私人聯絡資料，請妥善保管。</p>
@@ -47,7 +47,7 @@
 <div id="bulkPanel" hidden><label class="scope"><input type="checkbox" id="allMatches"><span id="scope"></span></label><span role="status" id="selectedCount"></span><button id="applyBatch" disabled>刪除所選</button></div>
 <div id="list"></div>
 <div class="bar pager" style="margin-top:12px"><span id="page"></span><div class="row"><button id="prev">上一頁</button><button id="next">下一頁</button></div></div></section>
-<footer id="foot"></footer><div class="back"><a href="./?v=prefix10" id="guestBack">← 返回訪客查詢</a></div></main>
+<footer id="foot"></footer><div class="back"><a href="./?v=names10" id="guestBack">← 返回訪客查詢</a></div></main>
 <dialog id="modal" aria-labelledby="heading"><form id="action" method="post"><h2 id="heading"></h2><div id="fields"></div><div class="err" id="error" role="alert"></div><div class="actions"><button type="button" id="cancel">取消</button><button id="ok" class="go">確定</button></div></form></dialog><div id="busy" hidden><span>處理中，請稍候…</span></div>
 <script>/*The MIT License (MIT)
 
