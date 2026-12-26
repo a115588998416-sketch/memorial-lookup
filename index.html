@@ -15,6 +15,16 @@
 @media(max-width:560px){.frame{padding:12px 0 42px}.titleRow{margin-top:12px}.account{gap:9px}#role svg{display:none}#admin{padding:6px 9px;gap:4px}#role{font-size:15px}.brand{gap:5px;letter-spacing:0}.brand svg{width:25px}.tag{padding:3px 6px}.frame h1{font-size:clamp(23px,7.1vw,29px)}}
 @media(max-width:390px){#admin svg{display:none}.brand{gap:4px}#admin{padding:5px 7px}.account{gap:7px}}
 @media(max-width:359px){.brand svg{display:none}.brand{font-size:15px}.tag{padding:2px 4px}#admin{font-size:15px}.frame h1{letter-spacing:1px}}
+.match{background:#eef6f1;border:1px solid #d2e5da;border-radius:14px;padding:12px 18px;display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;text-align:left;margin:12px 0;gap:18px}
+.match .number{font:700 36px/1.3 Georgia,serif;color:#125347;letter-spacing:.5px;background:none;margin:0;text-align:left}
+.match small{display:block;font-size:16px;line-height:1.5;color:#49665b}
+.match .yang{font-weight:700;font-size:22px;line-height:1.5;overflow-wrap:anywhere}
+.match>div+div{border-left:1px solid #c1d7cb;padding-left:18px}
+#result p{margin:8px auto 14px}#result button{line-height:1.4}
+.preview .pair{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #c1d7cb;font-size:17px}
+.preview .pair strong{font:700 23px Georgia,serif;letter-spacing:0}
+@media(max-width:500px){.match{padding:12px;grid-template-columns:102px minmax(0,1fr);gap:10px}.match .number{font-size:30px}.match .yang{font-size:20px}.match>div+div{padding-left:12px}.preview{padding:10px}.preview .pair{padding:8px;flex-wrap:wrap}}
+@media(max-width:360px){.match{grid-template-columns:90px minmax(0,1fr);gap:6px;padding:10px}.match .number{font-size:26px}.match>div+div{padding-left:8px}}
 </style></head><body><header><svg class="land" viewBox="0 0 620 250" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
 <circle cx="462" cy="107" r="35" fill="#ebd493" opacity=".88"/><path fill="#376b5a" d="M0 213 Q76 196 130 169T240 144 Q300 115 333 119T403 137L479 114 Q533 72 562 95T620 77V250H0Z"/><path fill="#23584d" d="M5 219 Q100 167 169 188T344 153Q388 137 412 151 Q450 155 509 130 T620 125V250H0Z"/><path fill="#144940" d="M0 232 Q145 206 206 188T322 186Q400 195 513 158T620 160V250H0Z"/>
 <g fill="none" stroke="#e4ce97" opacity=".46"><path d="M110 220Q263 133 391 185T642 162M110 226Q263 139 391 191T642 168M110 232Q263 145 391 197T642 174M110 238Q263 151 391 203T642 180"/><path d="M335 84l72 0m-41 6h62m92-25h50m-37 6h55"/></g></svg><div class="frame"><div class="topline"><div class="brand"><svg viewBox="0 0 52 40" fill="none" stroke="#ecd8a4" stroke-width="2" aria-hidden="true"><path d="M26 36Q7 20 26 2Q45 20 26 36ZM26 36Q4 32 5 10Q18 13 26 36Q34 13 47 10Q48 32 26 36ZM26 36Q7 40 1 24L9 25M26 36Q45 40 51 24L43 25"/></svg>法會名冊 <span class="tag">試用版</span></div><div class="account"><span id="role"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>訪客</span>
@@ -27,13 +37,13 @@
 <div id="second" hidden><label for="q2">另一位的姓名</label><p>一位填陽上，一位填往生者，順序不限。</p><input id="q2" maxlength="60" placeholder="請輸入另一位的姓名"></div>
 <div role="alert" id="err"></div><button id="send">查詢編號</button>
 <button class="link" type="button" id="clear" hidden>清除重填</button></form>
-<p class="safe" id="info">只顯示符合姓名的牌位編號。</p></div>
+<p class="safe" id="info">查詢結果只顯示牌位編號和陽上姓名。</p></div>
 <dialog id="tips" aria-labelledby="helpTitle"><div class="row"><h2 id="helpTitle">操作範例</h2><button id="exit" aria-label="關閉提示">×</button></div>
 <div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
 <div aria-live="polite" aria-atomic="true" id="slide"></div>
 <div class="row walk"><button id="prev" class="secondary">上一步</button><button id="next">下一步</button></div>
 <div class="quiet">範例皆為虛構，不會更改您填寫的內容。</div></dialog>
-<div class="sheet" id="result" hidden><h2 tabindex="-1" id="rt">牌位編號</h2><div id="numbers"></div><p>請記下英文字母和三位數字。</p><button id="finish">完成並清除</button><button class="secondary" id="back">返回修改</button></div>
+<div class="sheet" id="result" hidden><h2 tabindex="-1" id="rt">牌位編號</h2><div id="numbers"></div><p id="guide"></p><button id="finish">完成並清除</button><button class="secondary" id="back">返回修改</button></div>
 </main><script>
 const endpoint='',cloud=!!endpoint;
 const normalizeFull=s=>s.normalize('NFKC').replace(/\s+/gu,'').toLowerCase();
@@ -56,18 +66,18 @@ async function lookupKey(s,name){
  return [b64(h.slice(0,24)),await crypto.subtle.importKey('raw',h.slice(32),'AES-GCM',false,['encrypt','decrypt'])]
 }
 const $=id=>document.getElementById(id),q=$('q'),q2=$('q2');
-const example=[{id:'A-901',y:['甲範例'],d:['甲測試']},{id:'B-902',y:['乙範例'],d:['乙測試']}];
+const example=[{id:'A-901',y:['甲範例'],d:['甲測試']},{id:'B-902',y:['乙範例'],d:['甲測試','乙測試']}];
 let serial=0,step=0;
 function update(){serial++;$('err').textContent='';$('clear').hidden=![q,q2].some(e=>e.value);$('send').disabled=false;$('send').textContent='查詢編號'}
 function dual(on){$('second').hidden=!on;$('add').setAttribute('aria-expanded',String(on));$('add').textContent=on?'－ 移除另一個姓名':'＋ 加入另一個姓名';if(!on)q2.value='';update()}
-function showEntry(){$('entry').hidden=false;$('result').hidden=true;$('numbers').replaceChildren();window.scrollTo(0,0)}
+function showEntry(){$('rt').textContent='';$('guide').textContent='';$('entry').hidden=false;$('result').hidden=true;$('numbers').replaceChildren();window.scrollTo(0,0)}
 function clearAll(){$('search').reset();dual(false);$('tips').close();showEntry()}
 $('add').onclick=()=>{dual($('second').hidden);if(!$('second').hidden)q2.focus()};
-$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=single5')};
+$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=single6')};
 const slides=[
  '<h3>1　輸入一個姓名</h3><p>填陽上或往生者全名即可。略過「顯考」、「大人」等稱謂。</p><div class="preview">牌位上寫著「顯考甲公測試大人」<div>姓名<strong>甲測試</strong></div></div>',
  '<h3>2　按「查詢編號」</h3><p>只填一個姓名就能查詢。遇到同名，可按「加入另一個姓名」縮小範圍。</p><div class="preview">陽上<strong>甲範例</strong>往生者<strong>甲測試</strong></div>',
- '<h3>3　記下完整編號</h3><div class="preview">示範結果<strong class="big">A-901</strong></div><p>請連同英文字母一起記下。查完按「完成並清除」。</p>'
+ '<h3>3　核對陽上，再記下編號</h3><p>例如查「甲測試」找到兩筆，陽上是「甲範例」的那筆，編號就是 A-901。</p><div class="preview"><div class="pair"><strong>A-901</strong>陽上　甲範例</div><div class="pair"><strong>B-902</strong>陽上　乙範例</div></div><p>查完按「完成並清除」。</p>'
 ];
 function tip(n){
  step=n;$('slide').innerHTML=slides[n];$('prev').hidden=n===0;$('next').textContent=n===2?'知道了，關閉提示':'下一步';
@@ -84,17 +94,17 @@ async function lookup(name,other){
  if(cloud){
   let client;
   try{client=sessionStorage.getItem('lookupId');if(!client){client=crypto.randomUUID().replace(/-/g,'');sessionStorage.setItem('lookupId',client)}}catch{client=''}
-  return (await request('lookup',{name,other,client})).ids
+  return (await request('lookup',{name,other,client})).matches
  }
  const vault=JSON.parse(localStorage.getItem(storeKey)||'null');
- if(!vault)return example.filter(r=>other?(r.y.includes(name)&&r.d.includes(other))||(r.y.includes(other)&&r.d.includes(name)):r.y.includes(name)||r.d.includes(name)).map(r=>r.id);
+ if(!vault)return example.filter(r=>other?(r.y.includes(name)&&r.d.includes(other))||(r.y.includes(other)&&r.d.includes(name)):r.y.includes(name)||r.d.includes(name)).map(r=>({id:r.id,yang:r.y.join('、')}));
  if(!vault.lookup)throw Error('請管理員先登入新版後台，確認要開放查詢的資料。');
  const read=async n=>{
   const [tag,k]=await lookupKey(vault.lookup.s,n),item=vault.lookup.entries[tag];if(!item)return [];
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(item[0])},k,unb(item[1]))))
  };
  const matches=await read(name),paired=other?await read(other):[];
- return matches.filter(([id,role])=>!other||paired.some(([n,s])=>n===id&&s!==role)).map(x=>x[0])
+ return matches.filter(([id,role])=>!other||paired.some(([n,s])=>n===id&&s!==role)).map(([id,role,yang])=>({id,yang:yang??null}))
 }
 $('search').onsubmit=async e=>{
  e.preventDefault();const a=normalizeFull(q.value),b=normalizeFull(q2.value);
@@ -102,11 +112,21 @@ $('search').onsubmit=async e=>{
  if(!$('second').hidden&&b.length<2)return err('請填另一位的全名，或移除第二個欄位。',q2);
  const mark=++serial;$('send').disabled=true;$('send').textContent='查詢中…';$('err').textContent='';
  try{
-  const ids=[...new Set(await lookup(a,b))].filter(s=>/^[AB]-\d{3}$/.test(s)).sort();
+  const results=await lookup(a,b);
+  const rows=[...new Map(results.filter(r=>/^[AB]-\d{3}$/.test(r.id)).map(r=>[r.id,r])).values()].sort((x,y)=>x.id.localeCompare(y.id));
   if(mark!==serial)return;
-  if(!ids.length)return err('查無相符編號，請核對姓名或洽服務台。',q);
-  if(ids.length>12)return err('符合多筆資料，請再填另一位姓名或洽服務台。',q);
-  $('numbers').replaceChildren();for(const id of ids){const el=document.createElement('div');el.className='number';el.textContent=id;$('numbers').append(el)}
+  if(!rows.length)return err('查無相符編號，請核對姓名或洽服務台。',q);
+  if(rows.length>12)return err('符合多筆資料，請再填另一位姓名或洽服務台。',q);
+  $('rt').textContent=rows.length===1?'查到 1 筆資料':'查到 '+rows.length+' 筆，請核對陽上';
+  $('guide').textContent=rows.length>1?'還無法分辨嗎？請按「返回修改」，再加入另一個姓名。':'請記下英文字母和三位數字。';
+  $('numbers').replaceChildren();
+  for(const {id,yang} of rows){
+   const el=document.createElement('div');el.className='match';
+   el.innerHTML='<div><small>牌位編號</small><div class="number"></div></div><div><small>陽上</small><div class="yang"></div></div>';
+   el.querySelector('.number').textContent=id;
+   el.querySelector('.yang').textContent=yang===null?'請管理員更新試用資料':yang||'請洽服務台';
+   $('numbers').append(el)
+  }
   $('entry').hidden=true;$('result').hidden=false;window.scrollTo(0,0);$('rt').focus({preventScroll:true})
  }catch(e){if(mark===serial)err(e.message.startsWith('請')||e.message.startsWith('查詢太')||e.message.startsWith('符合')?e.message:'暫時無法查詢，請稍後重試。',q)}
  finally{if(mark===serial){$('send').disabled=false;$('send').textContent='查詢編號'}}

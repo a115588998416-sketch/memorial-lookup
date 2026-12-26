@@ -5,6 +5,13 @@
 .jump{color:#145949;font-size:17px;font-weight:bold;text-underline-offset:4px;line-height:2.5}.back{text-align:center;margin-top:10px}.back a{color:#155346;font-weight:bold;display:inline-block;padding:10px;text-underline-offset:5px}
 #hint{background:#f8f1dd;color:#664c21;padding:10px 12px;border-radius:8px}.tools{margin-top:18px}
 @media(max-width:410px){header p{font-size:16px}#account button{padding:7px 9px}}
+.item{column-gap:18px;row-gap:10px;grid-template-columns:98px minmax(0,.75fr) minmax(0,1.6fr) auto;padding:17px 0}
+.item small{font-size:15px;color:#536b61}
+.contacts{grid-column:2/-1;display:grid;grid-template-columns:1fr 1.25fr 2.5fr;gap:12px;background:#f1f6f3;border-radius:10px;padding:10px 14px;white-space:pre-line}
+.contacts>div{min-width:0;overflow-wrap:anywhere}
+.contacts .empty{color:#5a6d64;font-size:16px}
+@media(max-width:900px){.contacts{grid-column:1/-1}.item{column-gap:12px}}
+@media(max-width:710px){.item{grid-template-columns:minmax(0,1fr) auto}.item>div:not(.row){grid-column:1/-1}.item>div:not(.row,.contacts),.contacts>div{display:grid;grid-template-columns:74px minmax(0,1fr);column-gap:6px}.item small{margin:0;line-height:1.75}.contacts{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px}.item .row{gap:6px}.item button{padding:6px 9px}}
 </style></head><body>
 <header><div class="wrap"><div class="bar"><div class="brand"><svg viewBox="0 0 52 40" fill="none" stroke="#ecd8a4" stroke-width="2" aria-hidden="true"><path d="M26 36Q7 20 26 2Q45 20 26 36ZM26 36Q4 32 5 10Q18 13 26 36Q34 13 47 10Q48 32 26 36ZM26 36Q7 40 1 24L9 25M26 36Q45 40 51 24L43 25"/></svg>法會名冊</div><span id="mode" class="badge"></span><div id="account" hidden class="row"><button id="help">操作提示</button><button id="change">修改密碼</button><button id="logout">登出</button></div></div>
 <h1 id="title">管理員登入</h1><p id="context"></p></div></header>
@@ -14,8 +21,8 @@
 <label>密碼<input id="password" required type="password" autocomplete="off" maxlength="128" placeholder="請輸入密碼"></label>
 <div class="err" id="fail" role="alert"></div><button class="go">登入</button></div></form>
 <section class="card" id="desk" hidden>
-<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=single5" id="guestLink">前往訪客查詢 ↗</a></div>
-<div id="migration" hidden class="note">舊版試用資料尚未開放查詢。請先核對名冊，再儲存變更或按下方按鈕。<br><button id="publish">在此瀏覽器開放查詢</button></div>
+<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=single6" id="guestLink">前往訪客查詢 ↗</a></div>
+<div id="migration" hidden class="note">舊版試用資料尚未顯示陽上姓名。請核對陽上欄位後更新查詢。<br><button id="publish">更新訪客查詢</button></div>
 <button id="backup" hidden>下載舊資料中重複的編號</button><div class="tools"><button id="upload">↑ 上傳 Excel</button><button id="download">↓ 下載最新名冊</button><button class="go" id="add">＋ 新增資料</button></div>
 <input id="file" type="file" accept=".xlsx" hidden>
 <p class="muted">可直接上傳整份 Excel。下載含私人聯絡資料，請妥善保管。</p>
@@ -23,7 +30,7 @@
 <div class="bar" style="margin-top:18px"><div class="search"><input type="search" id="q" placeholder="搜尋編號、姓名、電話或地址" aria-label="搜尋名冊" autocomplete="off"></div><button id="trash">已刪除</button></div>
 <div id="list"></div>
 <div class="bar pager" style="margin-top:12px"><span id="page"></span><div class="row"><button id="prev">上一頁</button><button id="next">下一頁</button></div></div></section>
-<footer id="foot"></footer><div class="back"><a href="./?v=single5" id="guestBack">← 返回訪客查詢</a></div></main>
+<footer id="foot"></footer><div class="back"><a href="./?v=single6" id="guestBack">← 返回訪客查詢</a></div></main>
 <dialog id="modal" aria-labelledby="heading"><form id="action" method="post"><h2 id="heading"></h2><div id="fields"></div><div class="err" id="error" role="alert"></div><div class="actions"><button type="button" id="cancel">取消</button><button id="ok" class="go">確定</button></div></form></dialog><div id="busy" hidden><span>處理中，請稍候…</span></div>
 <script>/*The MIT License (MIT)
 
@@ -154,12 +161,20 @@ function guessed(raw){
  }
  return [...new Set(values)]
 }
-function roleNames(v){return [splitNames(v[1]).map(s=>s.replace(/^陽上/,'').replace(/敬薦$/,'')).filter(s=>s.length>=2),v[3]?splitNames(v[3]):guessed(v[2])]}
+function roleNames(v){return [splitNames(v[1]).map(s=>s.replace(/^陽上:?/,'').replace(/敬薦$/,'')).filter(s=>s.length>=2),v[3]?splitNames(v[3]):guessed(v[2])]}
+function publicYang(v){
+ // Never use the contact, address or tablet text as a fallback for a missing signature.
+ const names=v[1].normalize('NFKC').split(/[、，,;；／\/\n\r]+/u)
+  .map(s=>s.trim().replace(/^陽上\s*:?\s*/,'').replace(/敬薦$/,'').trim().replace(/\s+/g,' '))
+  .filter(s=>/^[\p{L}\p{M}·・‧﹒'’ -]{2,60}$/u.test(s)&&!/(電話|地址|手機|聯絡|路段|街道|巷|弄|號樓)/.test(s))
+ return [...new Set(names)].join('、')
+}
 async function indexRows(rows){
  const s=freshSalt(),entries={},map=new Map();
  for(const {v,deleted} of rows){
   if(deleted||!(/^[AB]-\d{3}$/.test(v[0])))continue;
-  roleNames(v).forEach((list,side)=>{for(const name of new Set(list)){if(!map.has(name))map.set(name,[]);map.get(name).push([v[0],side])}})
+  const yang=publicYang(v);
+  roleNames(v).forEach((list,side)=>{for(const name of new Set(list)){if(!map.has(name))map.set(name,[]);map.get(name).push([v[0],side,yang])}})
  }
  const group=[...map];
  for(let i=0;i<group.length;i+=48)await Promise.all(group.slice(i,i+48).map(async([n,ids])=>{
@@ -167,7 +182,7 @@ async function indexRows(rows){
   const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(ids)));
   entries[tag]=[b64(iv),b64(body)]
  }));
- return {s,entries}
+ return {s,entries,version:6}
 }
 function single(data){
  if(Array.isArray(data.rows))return data;
@@ -203,13 +218,17 @@ $('action').onsubmit=e=>{e.preventDefault();job(async()=>{await submit();$('moda
 $('cancel').onclick=()=>$('modal').close();
 $('modal').oncancel=e=>{if(waiting)e.preventDefault()};
 $('modal').onclose=()=>{$('fields').replaceChildren();submit=null;if(!active&&token)logout();else if(!active)resetKeys()};
+function contactDetails(v){
+ const cols=['主聯絡人','聯絡電話','聯絡地址'];
+ return '<div class="contacts">'+cols.map((title,i)=>'<div><small>'+title+'</small><span'+(v[i+4]?'':' class="empty"')+'>'+esc(v[i+4]||'未填寫')+'</span></div>').join('')+'</div>';
+}
 function view(reset=false){
  if(reset){page=0;trash=false;$('q').value=''}
  const rows=db.rows,deleted=rows.filter(r=>r.deleted).length;
  txt('count','有效 '+(rows.length-deleted)+' 筆');txt('trash',trash?'返回名冊':'已刪除（'+deleted+'）');
  const key=norm($('q').value),show=rows.filter(r=>!!r.deleted===trash&&(!key||r.v.some(v=>norm(v).includes(key))));
  const pages=Math.max(1,Math.ceil(show.length/10));page=Math.min(pages-1,Math.max(0,page));
- $('list').innerHTML=show.slice(page*10,page*10+10).map(({v})=>'<div class="item"><strong>'+esc(v[0])+'</strong><div><small>陽上</small>'+esc(v[1]||'未填寫')+'</div><div><small>'+(v[3]?'往生者':'牌位主文')+'</small>'+esc(v[3]||v[2]||'未填寫')+'</div><div class="row" data-id="'+esc(v[0])+'">'+(trash?'<button data-cmd="restore">還原</button>':'<button data-cmd="edit">修改</button><button class="red" data-cmd="delete">刪除</button>')+'</div></div>').join('')||'<p class="note">'+(key?'找不到符合的資料。':trash?'目前沒有已刪除的資料。':'尚無資料。請上傳 Excel 或新增一筆資料。')+'</p>';
+ $('list').innerHTML=show.slice(page*10,page*10+10).map(({v})=>'<div class="item"><strong>'+esc(v[0])+'</strong><div><small>陽上</small>'+esc(v[1]||'未填寫')+'</div><div><small>'+(v[3]?'往生者':'牌位主文')+'</small>'+esc(v[3]||v[2]||'未填寫')+'</div><div class="row" data-id="'+esc(v[0])+'">'+(trash?'<button data-cmd="restore">還原</button>':'<button data-cmd="edit">修改</button><button class="red" data-cmd="delete">刪除</button>')+'</div>'+contactDetails(v)+'</div>').join('')||'<p class="note">'+(key?'找不到符合的資料。':trash?'目前沒有已刪除的資料。':'尚無資料。請上傳 Excel 或新增一筆資料。')+'</p>';
  txt('page','共 '+show.length+' 筆　'+(page+1)+' / '+pages+' 頁');$('prev').disabled=!page;$('next').disabled=page+1>=pages
 }
 async function update(change,message){
@@ -226,7 +245,7 @@ function edit(record){
  const v=record?.v||names.map(()=>'');
  const label=['編號','陽上姓名','牌位主文','往生者姓名','主聯絡人','聯絡電話','聯絡地址'];
  const field=i=>'<label>'+label[i]+'<input id="f'+i+'" value="'+esc(v[i])+'" maxlength="1500" autocomplete="off" '+(i===0?'required placeholder="A-001 或 B-001" '+(record?'readonly':''):'')+'></label>';
- dialog(record?'查看與修改':'新增資料','<p>同一欄多人用「、」隔開。</p><div class="stack">'+[0,1,3,2].map(field).join('')+'<div class="two">'+field(4)+field(5)+'</div>'+field(6)+'</div>',record?'儲存修改':'確認新增',async()=>{
+ dialog(record?'查看與修改':'新增資料','<p>陽上姓名會顯示在訪客查詢結果，請勿填入電話或地址。多人用「、」隔開。</p><div class="stack">'+[0,1,3,2].map(field).join('')+'<div class="two">'+field(4)+field(5)+'</div>'+field(6)+'</div>',record?'儲存修改':'確認新增',async()=>{
   const nv=v.slice();for(let i=0;i<7;i++)nv[i]=$('f'+i).value.trim();nv[0]=nv[0].normalize('NFKC').toUpperCase();
   must(idOK(nv[0]),'請輸入 A-001、B-001 這類編號，或卷首位置代碼。');
   must(nv[1]||nv[2]||nv[3],'請至少填寫一個姓名或牌位主文。');
@@ -316,7 +335,7 @@ $('file').onchange=()=>{
    const changes=[];r.v=r.v.map((v,i)=>{if(v&&v!==prior.v[i])changes.push(names[i]);return v||prior.v[i]});
    if(changes.length)diff.push({r,changes});else same++
   }
-  dialog('核對匯入內容','<div class="parts"><b>讀取 '+sheets.length+' 張工作表，共 '+data.length+' 筆</b><br>'+esc(sheets.join('　'))+(skipped.length?'<p class="muted">不匯入的工作表　'+esc(skipped.join('、'))+'</p>':'')+'</div><div class="note">新增 '+fresh.length+' 筆　相同 '+same+' 筆<br>有差異 '+diff.length+' 筆　已刪除略過 '+hidden+' 筆</div>'+(diff.length?'<ol id="changes">'+diff.map(x=>'<li>'+esc(x.r.v[0])+'　'+esc(x.changes.join('、'))+'</li>').join('')+'</ol><label class="row"><input id="replace" type="checkbox">另更新這 '+diff.length+' 筆有差異的資料</label>':'')+'<p>保留其他編號。Excel 的空白欄不會清除現有資料。</p>','確認匯入',async()=>{
+  dialog('核對匯入內容','<div class="parts"><b>讀取 '+sheets.length+' 張工作表，共 '+data.length+' 筆</b><br>'+esc(sheets.join('　'))+(skipped.length?'<p class="muted">不匯入的工作表　'+esc(skipped.join('、'))+'</p>':'')+'</div><div class="note">新增 '+fresh.length+' 筆　相同 '+same+' 筆<br>有差異 '+diff.length+' 筆　已刪除略過 '+hidden+' 筆</div>'+(diff.length?'<ol id="changes">'+diff.map(x=>'<li>'+esc(x.r.v[0])+'　'+esc(x.changes.join('、'))+'</li>').join('')+'</ol><label class="row"><input id="replace" type="checkbox">另更新這 '+diff.length+' 筆有差異的資料</label>':'')+'<p>訪客可看到相符編號及陽上姓名，請先核對陽上欄位。保留其他編號。Excel 的空白欄不會清除現有資料。</p>','確認匯入',async()=>{
    const apply=$('replace')?.checked,replace=apply?new Map(diff.map(x=>[x.r.v[0],x.r])):new Map();
    if(!fresh.length&&!replace.size){txt('msg','名冊沒有變動。');return}
    await update((rows,n)=>n.rows=fresh.concat(rows.map(r=>replace.get(r.v[0])||r)),'已新增 '+fresh.length+' 筆，更新 '+replace.size+' 筆。')
@@ -416,7 +435,7 @@ $('login').onsubmit=e=>{e.preventDefault();job(async()=>{
  }else if(!localStorage.getItem(storeKey)){
   must(pw==='0000','帳號或密碼不正確。');db=initial();initialPass=true
  }else{
-  const r=await current(pw);db=single(r.data);key=r.k;salt=r.s;initialPass=false
+  const r=await current(pw);db=single(r.data);if(JSON.parse(localStorage.getItem(storeKey))?.lookup?.version!==6)db.legacy=true;key=r.k;salt=r.s;initialPass=false
  }
  if(initialPass)changePassword(true);else enter()
 })};
