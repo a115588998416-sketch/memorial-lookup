@@ -27,7 +27,7 @@
 @media(max-width:360px){.match{grid-template-columns:90px minmax(0,1fr);gap:6px;padding:10px}.match .number{font-size:26px}.match>div+div{padding-left:8px}}
 </style></head><body><header><svg class="land" viewBox="0 0 620 250" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
 <circle cx="462" cy="107" r="35" fill="#ebd493" opacity=".88"/><path fill="#376b5a" d="M0 213 Q76 196 130 169T240 144 Q300 115 333 119T403 137L479 114 Q533 72 562 95T620 77V250H0Z"/><path fill="#23584d" d="M5 219 Q100 167 169 188T344 153Q388 137 412 151 Q450 155 509 130 T620 125V250H0Z"/><path fill="#144940" d="M0 232 Q145 206 206 188T322 186Q400 195 513 158T620 160V250H0Z"/>
-<g fill="none" stroke="#e4ce97" opacity=".46"><path d="M110 220Q263 133 391 185T642 162M110 226Q263 139 391 191T642 168M110 232Q263 145 391 197T642 174M110 238Q263 151 391 203T642 180"/><path d="M335 84l72 0m-41 6h62m92-25h50m-37 6h55"/></g></svg><div class="frame"><div class="topline"><div class="brand"><svg viewBox="0 0 52 40" fill="none" stroke="#ecd8a4" stroke-width="2" aria-hidden="true"><path d="M26 36Q7 20 26 2Q45 20 26 36ZM26 36Q4 32 5 10Q18 13 26 36Q34 13 47 10Q48 32 26 36ZM26 36Q7 40 1 24L9 25M26 36Q45 40 51 24L43 25"/></svg>法會名冊 <span class="tag">試用版</span></div><div class="account"><span id="role"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>訪客</span>
+<g fill="none" stroke="#e4ce97" opacity=".46"><path d="M110 220Q263 133 391 185T642 162M110 226Q263 139 391 191T642 168M110 232Q263 145 391 197T642 174M110 238Q263 151 391 203T642 180"/><path d="M335 84l72 0m-41 6h62m92-25h50m-37 6h55"/></g></svg><div class="frame"><div class="topline"><div class="brand"><svg viewBox="0 0 52 40" fill="none" stroke="#ecd8a4" stroke-width="2" aria-hidden="true"><path d="M26 36Q7 20 26 2Q45 20 26 36ZM26 36Q4 32 5 10Q18 13 26 36Q34 13 47 10Q48 32 26 36ZM26 36Q7 40 1 24L9 25M26 36Q45 40 51 24L43 25"/></svg>法會名冊 </div><div class="account"><span id="role"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>訪客</span>
 <button type="button" id="admin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>管理員登入</button></div></div>
 <div class="titleRow"><h1>查詢牌位編號</h1><button id="teach" type="button" aria-haspopup="dialog"><span aria-hidden="true">?</span> 怎麼查？</button></div></div></header>
 <main><div id="entry"><form class="sheet" autocomplete="off" id="search" novalidate>
@@ -45,10 +45,10 @@
 <div class="quiet">範例皆為虛構，不會更改您填寫的內容。</div></dialog>
 <div class="sheet" id="result" hidden><h2 tabindex="-1" id="rt">牌位編號</h2><div id="numbers"></div><p id="guide"></p><button id="finish">完成並清除</button><button class="secondary" id="back">返回修改</button></div>
 </main><script>
-const endpoint='',cloud=!!endpoint;
+const endpoint='https://script.google.com/macros/s/AKfycbwylpPtmbadjH-5fweeGLvfJElwFuuTnLHOYjaQzGp_hC37VqXBF-CpthCuhsfNZXWPaQ/exec',cloud=!!endpoint;
 const normalizeFull=s=>s.normalize('NFKC').replace(/\s+/gu,'').toLowerCase();
 async function request(cmd,arg){
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),35000);
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),cmd==="save"?100000:45000);
  let r;
  try{
   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({cmd,arg}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:ctrl.signal});
@@ -58,22 +58,14 @@ async function request(cmd,arg){
  finally{clearTimeout(timer)}
  if(r.error)throw Error(r.error);return r
 }
-const storeKey='memorial-lookup.admin.trial.v4',enc=new TextEncoder();
-const b64=a=>{let s='',v=new Uint8Array(a);for(let i=0;i<v.length;i+=8192)s+=String.fromCharCode(...v.subarray(i,i+8192));return btoa(s)};
-const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function lookupKey(s,name){
- const h=await crypto.subtle.digest('SHA-512',enc.encode(s+'\n'+normalizeFull(name)));
- return [b64(h.slice(0,24)),await crypto.subtle.importKey('raw',h.slice(32),'AES-GCM',false,['encrypt','decrypt'])]
-}
 const $=id=>document.getElementById(id),q=$('q'),q2=$('q2');
-const example=[{id:'A-901',y:['王小帥'],d:['王小明']},{id:'B-902',y:['王小美'],d:['王小明']}];
 let serial=0,step=0;
 function update(){serial++;$('err').textContent='';$('clear').hidden=![q,q2].some(e=>e.value);$('send').disabled=false;$('send').textContent='查詢編號'}
 function dual(on){$('second').hidden=!on;$('add').setAttribute('aria-expanded',String(on));$('add').textContent=on?'－ 移除另一個姓名':'＋ 加入另一個姓名';if(!on)q2.value='';update()}
 function showEntry(){$('rt').textContent='';$('guide').textContent='';$('entry').hidden=false;$('result').hidden=true;$('numbers').replaceChildren();window.scrollTo(0,0)}
 function clearAll(){$('search').reset();dual(false);$('tips').close();showEntry()}
 $('add').onclick=()=>{dual($('second').hidden);if(!$('second').hidden)q2.focus()};
-$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=single7')};
+$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=live7a')};
 const slides=[
  '<h3>1　輸入一個姓名</h3><p>填陽上或往生者全名即可。略過「顯考」、「大人」等稱謂。</p><div class="preview">牌位上寫著「顯考王公小明大人」<div>往生者姓名<strong>王小明</strong></div></div>',
  '<h3>2　按「查詢編號」</h3><p>只填一個姓名就能查詢。遇到同名，可按「加入另一個姓名」縮小範圍。</p><div class="preview">陽上<strong>王小帥</strong>往生者<strong>王小明</strong></div>',
@@ -91,20 +83,11 @@ $('tips').onclose=()=>{$('slide').replaceChildren();$('teach').focus({preventScr
 $('back').onclick=()=>{showEntry();q.focus()};$('clear').onclick=$('finish').onclick=()=>{clearAll();q.focus({preventScroll:true})};
 $('search').oninput=update;function err(t,field){$('err').textContent=t;field.focus()}
 async function lookup(name,other){
- if(cloud){
+ {
   let client;
   try{client=sessionStorage.getItem('lookupId');if(!client){client=crypto.randomUUID().replace(/-/g,'');sessionStorage.setItem('lookupId',client)}}catch{client=''}
   return (await request('lookup',{name,other,client})).matches
  }
- const vault=JSON.parse(localStorage.getItem(storeKey)||'null');
- if(!vault)return example.filter(r=>other?(r.y.includes(name)&&r.d.includes(other))||(r.y.includes(other)&&r.d.includes(name)):r.y.includes(name)||r.d.includes(name)).map(r=>({id:r.id,yang:r.y.join('、')}));
- if(!vault.lookup)throw Error('請管理員先登入新版後台，確認要開放查詢的資料。');
- const read=async n=>{
-  const [tag,k]=await lookupKey(vault.lookup.s,n),item=vault.lookup.entries[tag];if(!item)return [];
-  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(item[0])},k,unb(item[1]))))
- };
- const matches=await read(name),paired=other?await read(other):[];
- return matches.filter(([id,role])=>!other||paired.some(([n,s])=>n===id&&s!==role)).map(([id,role,yang])=>({id,yang:yang??null}))
 }
 $('search').onsubmit=async e=>{
  e.preventDefault();const a=normalizeFull(q.value),b=normalizeFull(q2.value);
@@ -124,7 +107,7 @@ $('search').onsubmit=async e=>{
    const el=document.createElement('div');el.className='match';
    el.innerHTML='<div><small>牌位編號</small><div class="number"></div></div><div><small>陽上</small><div class="yang"></div></div>';
    el.querySelector('.number').textContent=id;
-   el.querySelector('.yang').textContent=yang===null?'請管理員更新試用資料':yang||'請洽服務台';
+   el.querySelector('.yang').textContent=yang||'請洽服務台';
    $('numbers').append(el)
   }
   $('entry').hidden=true;$('result').hidden=false;window.scrollTo(0,0);$('rt').focus({preventScroll:true})
@@ -132,7 +115,4 @@ $('search').onsubmit=async e=>{
  finally{if(mark===serial){$('send').disabled=false;$('send').textContent='查詢編號'}}
 };
 window.addEventListener('pagehide',clearAll);
-window.addEventListener('storage',e=>{if(!cloud&&e.key===storeKey){clearAll();txtUpdate()}});
-function txtUpdate(){if(!cloud)$('info').textContent='試用版僅限同一瀏覽器，請勿輸入真實個資。'}
-txtUpdate()
 </script></body></html>

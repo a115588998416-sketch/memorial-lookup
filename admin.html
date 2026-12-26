@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>管理員登入｜法會名冊試用版</title>
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>管理員登入｜法會名冊</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#163d35;font:17px/1.55 "Microsoft JhengHei","Noto Sans CJK TC",sans-serif}header{background:#103f38;color:white;padding:20px 0 62px}main,.wrap{max-width:1070px;width:92%;margin:auto}main{margin-top:-36px;padding-bottom:45px}.row,.bar,.actions,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.bar{justify-content:space-between}.brand{letter-spacing:2px;font-weight:bold}.brand svg{width:42px;vertical-align:middle;margin-right:10px}h1{font:700 clamp(26px,4vw,36px)/1.3 "Noto Serif CJK TC",serif;letter-spacing:2px;margin:22px 0 5px}h2,h3,p{margin:0}h2{font-size:23px}p{color:#546b61;margin:8px 0 14px}header p{color:#d3e7dd;margin:0}button,input,select{font:inherit;border:1px solid #9eb5aa;border-radius:10px;color:#154b40;min-height:46px;padding:8px 14px;background:white;max-width:100%}button{font-weight:bold;cursor:pointer}button:hover{background:#ecf4ee}button:disabled{opacity:.5;cursor:default}.go{color:white;background:#126054;border-color:#126054}.go:hover{background:#15483f}header button{background:#ffffff0d;border-color:#ffffff66;color:white}header button:hover{background:#ffffff30}.red{color:#a73326;border-color:#dfb5ae}.red:hover{background:#fff4f1}.danger{background:#97362a;color:white}.danger:hover{background:#76281f}.card,dialog{background:white;color:inherit;padding:24px;border:1px solid #d7e0d8;border-radius:18px;box-shadow:0 6px 20px #1b433908}dialog{width:min(94%,580px);max-height:90dvh;overflow:auto}dialog::backdrop{background:#0d3430ad}form.card{max-width:465px;margin:0 auto}.badge{display:inline-flex;align-items:center;background:#ffedc3;color:#6d4d20;font-weight:bold;border-radius:6px;padding:4px 9px;font-size:15px}.stack{display:grid;gap:14px;margin-top:16px}.stack label{display:grid;gap:5px;font-weight:600}input,select{font-weight:400;min-width:0;width:100%}select{width:250px;font-size:18px;max-width:100%;font-weight:bold}.tools>*{flex:1;min-height:54px;font-size:18px}.tools{margin:18px 0 0}.search{flex:1;min-width:160px}.search input{background:#f7faf7}.counter{font-size:18px;font-weight:bold}#list{margin:16px 0 0}.item{display:grid;grid-template-columns:104px 1fr 1.35fr auto;align-items:center;gap:12px;padding:15px 2px;border-top:1px solid #dce5df;overflow-wrap:anywhere}.item strong{font:bold 21px Georgia,serif;letter-spacing:.5px}.item small{display:block;font-size:14px;color:#63776f;margin-bottom:3px}.item button{padding:7px 12px}.row .badge{flex:none}#msg:not(:empty),.err:not(:empty),.note{padding:12px;border-radius:9px;background:#ebf5ed;margin-top:12px;overflow-wrap:anywhere}.err:not(:empty){color:#913527;background:#fff1ed}.actions{margin-top:20px;justify-content:flex-end}.muted{font-size:15px;color:#566e62}.note{white-space:pre-line}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0}footer{font-size:15px;color:#596f65;text-align:center;margin-top:20px}#changes{max-height:190px;overflow:auto;padding-left:24px;overflow-wrap:anywhere}input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#10574b}#account button{font-size:16px;min-height:40px;padding:6px 11px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #be842e;outline-offset:2px}#busy{position:fixed;inset:0;z-index:9;background:#11392f77;color:white;place-items:center;font-weight:bold}#busy:not([hidden]){display:grid}#busy span{background:#12463e;padding:12px 24px;border-radius:15px}[hidden]{display:none!important}
 @media(max-width:710px){.card,dialog{padding:16px}.item{grid-template-columns:1fr 1fr;gap:9px}.item strong{grid-area:1/1}.item .row{grid-area:1/2;justify-content:flex-end;flex-wrap:nowrap}.tools>*{flex:1 1 40%;min-height:49px;padding:8px;font-size:16px}.tools .go{flex-basis:100%}.item button{padding:6px 10px}.search{flex-basis:100%}.bar>.row:has(#event){width:100%}.two{grid-template-columns:auto}.brand{font-size:16px}.brand svg{width:32px}header{padding:14px 0 54px}h1{margin-top:14px}#page{width:100%;text-align:center}.pager{justify-content:center}#account{width:100%}select{flex:1;width:150px;font-size:16px;padding:7px}#newEvent{font-size:16px}.item strong{font-size:19px}}
@@ -16,21 +16,20 @@
 <header><div class="wrap"><div class="bar"><div class="brand"><svg viewBox="0 0 52 40" fill="none" stroke="#ecd8a4" stroke-width="2" aria-hidden="true"><path d="M26 36Q7 20 26 2Q45 20 26 36ZM26 36Q4 32 5 10Q18 13 26 36Q34 13 47 10Q48 32 26 36ZM26 36Q7 40 1 24L9 25M26 36Q45 40 51 24L43 25"/></svg>法會名冊</div><span id="mode" class="badge"></span><div id="account" hidden class="row"><button id="help">操作提示</button><button id="change">修改密碼</button><button id="logout">登出</button></div></div>
 <h1 id="title">管理員登入</h1><p id="context"></p></div></header>
 <main>
-<form id="login" class="card" method="post"><h2>登入名冊管理</h2><p class="muted" id="hint">僅供測試，請使用虛構資料及測試專用密碼。</p><div class="stack">
+<form id="login" class="card" method="post"><h2>登入名冊管理</h2><p class="muted" id="hint">登入後可上傳、下載及維護名冊。</p><div class="stack">
 <label>帳號<input id="user" required autocomplete="username" placeholder="請輸入帳號"></label>
 <label>密碼<input id="password" required type="password" autocomplete="off" placeholder="請輸入密碼"></label>
-<div class="err" id="fail" role="alert"></div><button class="go">登入</button></div></form>
+<label id="activationBox" hidden>一次性啟用碼<input id="activation" type="password" autocomplete="off"><small>首次登入請輸入「登入設定」工作表 B2 的啟用碼，再按登入。</small></label><div class="err" id="fail"  role="alert"></div><button class="go">登入</button></div></form>
 <section class="card" id="desk" hidden>
-<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=single7" id="guestLink">前往訪客查詢 ↗</a></div>
-<div id="migration" hidden class="note">舊版試用資料尚未顯示陽上姓名。請核對陽上欄位後更新查詢。<br><button id="publish">更新訪客查詢</button></div>
-<button id="backup" hidden>下載舊資料中重複的編號</button><div class="tools"><button id="upload">↑ 上傳 Excel</button><button id="download">↓ 下載最新名冊</button><button class="go" id="add">＋ 新增資料</button></div>
+<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=live7a" id="guestLink">前往訪客查詢 ↗</a></div>
+<div class="tools"><button id="upload">↑ 上傳 Excel</button><button id="download">↓ 下載最新名冊</button><button class="go" id="add">＋ 新增資料</button></div>
 <input id="file" type="file" accept=".xlsx" hidden>
 <p class="muted">可直接上傳整份 Excel。下載含私人聯絡資料，請妥善保管。</p>
 <div id="msg" role="status"></div>
 <div class="bar" style="margin-top:18px"><div class="search"><input type="search" id="q" placeholder="搜尋編號、姓名、電話或地址" aria-label="搜尋名冊" autocomplete="off"></div><button id="trash">已刪除</button></div>
 <div id="list"></div>
 <div class="bar pager" style="margin-top:12px"><span id="page"></span><div class="row"><button id="prev">上一頁</button><button id="next">下一頁</button></div></div></section>
-<footer id="foot"></footer><div class="back"><a href="./?v=single7" id="guestBack">← 返回訪客查詢</a></div></main>
+<footer id="foot"></footer><div class="back"><a href="./?v=live7a" id="guestBack">← 返回訪客查詢</a></div></main>
 <dialog id="modal" aria-labelledby="heading"><form id="action" method="post"><h2 id="heading"></h2><div id="fields"></div><div class="err" id="error" role="alert"></div><div class="actions"><button type="button" id="cancel">取消</button><button id="ok" class="go">確定</button></div></form></dialog><div id="busy" hidden><span>處理中，請稍候…</span></div>
 <script>/*The MIT License (MIT)
 
@@ -126,10 +125,10 @@ SOFTWARE.*/
 </script>
 <script>
 'use strict';
-const endpoint='',cloud=!!endpoint;
+const endpoint='https://script.google.com/macros/s/AKfycbwylpPtmbadjH-5fweeGLvfJElwFuuTnLHOYjaQzGp_hC37VqXBF-CpthCuhsfNZXWPaQ/exec',cloud=!!endpoint;
 const normalizeFull=s=>s.normalize('NFKC').replace(/\s+/gu,'').toLowerCase();
 async function request(cmd,arg){
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),35000);
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),cmd==="save"?100000:45000);
  let r;
  try{
   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({cmd,arg}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:ctrl.signal});
@@ -139,61 +138,9 @@ async function request(cmd,arg){
  finally{clearTimeout(timer)}
  if(r.error)throw Error(r.error);return r
 }
-const storeKey='memorial-lookup.admin.trial.v4',enc=new TextEncoder();
+const enc=new TextEncoder();
 const b64=a=>{let s='',v=new Uint8Array(a);for(let i=0;i<v.length;i+=8192)s+=String.fromCharCode(...v.subarray(i,i+8192));return btoa(s)};
-const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function lookupKey(s,name){
- const h=await crypto.subtle.digest('SHA-512',enc.encode(s+'\n'+normalizeFull(name)));
- return [b64(h.slice(0,24)),await crypto.subtle.importKey('raw',h.slice(32),'AES-GCM',false,['encrypt','decrypt'])]
-}
 const $=i=>document.getElementById(i);
-function cleanName(s){return s.normalize('NFKC').replace(/\s+/gu,'').toLowerCase()}
-function splitNames(s){return s.split(/[、，,;；／\/\n\r]+/u).map(cleanName).filter(n=>n.length>=2&&n.length<=60)}
-function guessed(raw){
- const values=[];
- for(const text of splitNames(raw)){
-  if(/歷代|祖先|地基主|債主|無名嬰靈|孤魂|寵物|群靈|法界|宗親|眾生|無祀|巷|路|街|號|^第/.test(text))continue;
-  let n=text.replace(/\([^)]*\)/g,'').replace(/^(顯祖考|顯祖妣|顯考|顯妣|故蓮友|先夫|先父|先母|先兄|先姐|先弟|胞兄|胞姊|胞姐|胞妹|胞弟|義母|義父|故友|故同事|故妻|先妻|祖父|祖母|外祖父|外祖母|故)/,'').replace(/(太夫人|夫人|大人|居士|府君|先生|老師|老太太|法師|之靈位|之神位)$/,'');
-  if(!/^[\u3400-\u9fff]{2,6}$/u.test(n)||/氏$|門/.test(n))continue;
-  if(n.length>=3&&n[1]==='公')n=n[0]+n.slice(2);
-  else if(n.length>=4&&'母媽'.includes(n[1])){values.push(n[0]+n.slice(2));n=n.slice(2)}
-  if(n.length>=2)values.push(n)
- }
- return [...new Set(values)]
-}
-function roleNames(v){return [splitNames(v[1]).map(s=>s.replace(/^陽上:?/,'').replace(/敬薦$/,'')).filter(s=>s.length>=2),v[3]?splitNames(v[3]):guessed(v[2])]}
-function publicYang(v){
- // Never use the contact, address or tablet text as a fallback for a missing signature.
- const names=v[1].normalize('NFKC').split(/[、，,;；／\/\n\r]+/u)
-  .map(s=>s.trim().replace(/^陽上\s*:?\s*/,'').replace(/敬薦$/,'').trim().replace(/\s+/g,' '))
-  .filter(s=>/^[\p{L}\p{M}·・‧﹒'’ -]{2,60}$/u.test(s)&&!/(電話|地址|手機|聯絡|路段|街道|巷|弄|號樓)/.test(s))
- return [...new Set(names)].join('、')
-}
-async function indexRows(rows){
- const s=freshSalt(),entries={},map=new Map();
- for(const {v,deleted} of rows){
-  if(deleted||!(/^[AB]-\d{3}$/.test(v[0])))continue;
-  const yang=publicYang(v);
-  roleNames(v).forEach((list,side)=>{for(const name of new Set(list)){if(!map.has(name))map.set(name,[]);map.get(name).push([v[0],side,yang])}})
- }
- const group=[...map];
- for(let i=0;i<group.length;i+=48)await Promise.all(group.slice(i,i+48).map(async([n,ids])=>{
-  const [tag,k]=await lookupKey(s,n),iv=crypto.getRandomValues(new Uint8Array(12));
-  const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(ids)));
-  entries[tag]=[b64(iv),b64(body)]
- }));
- return {s,entries,version:6}
-}
-function single(data){
- if(Array.isArray(data.rows))return data;
- const rows=[],seen=new Set(),conflicts=[];
- for(const source of data.events||[])for(const r of source.rows){
-   if(seen.has(r.v[0])){conflicts.push(r);continue}
-   rows.push(r);seen.add(r.v[0])
- }
- return {rows,rev:data.rev,conflicts,legacy:true}
-}
-
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['核對碼','陽上署名（初拆）','牌位主文','往生者姓名','主聯絡人','聯絡電話','聯絡地址','核對提示','核對狀態','祭祀地點（非通訊）','版組','右起欄'];
 const numbered=['核對碼','段別','原編號','陽上署名（初拆）','牌位主文','核對提示','主聯絡人','聯絡電話','聯絡地址','核對狀態','祭祀地點（非通訊）','版組','右起欄','往生者姓名'];
@@ -232,13 +179,11 @@ function view(reset=false){
  txt('page','共 '+show.length+' 筆　'+(page+1)+' / '+pages+' 頁');$('prev').disabled=!page;$('next').disabled=page+1>=pages
 }
 async function update(change,message){
- const next=JSON.parse(JSON.stringify(db));change(next.rows,next);delete next.legacy;
- if(!cloud)next.rev++;
+ const next=JSON.parse(JSON.stringify(db));change(next.rows,next);
+ 
  await save(next);if(!active)return;
- db=next;$('migration').hidden=true;view(true);txt('msg',message)
+ db=next;view(true);txt('msg',message)
 }
-$('publish').onclick=()=>job(()=>update(()=>{},'已開放此瀏覽器的訪客查詢。'));
-$('backup').onclick=()=>job(()=>exportBook({name:'舊資料重複編號',rows:db.conflicts.map(r=>({...r,deleted:false}))}));
 $('prev').onclick=()=>{page--;view()};$('next').onclick=()=>{page++;view()};
 $('q').oninput=()=>{page=0;view()};$('trash').onclick=()=>{trash=!trash;page=0;$('q').value='';view();txt('msg','')};
 function edit(record){
@@ -370,20 +315,12 @@ const freshSalt=()=>b64(crypto.getRandomValues(new Uint8Array(16)));
 async function derive(password,s){
  const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(s),iterations:600000},base,256);
- return cloud?b64(bits):crypto.subtle.importKey('raw',bits,'AES-GCM',false,['encrypt','decrypt'])
+ return b64(bits)
 }
 function rpc(cmd,data={}){return request(cmd,{token,...data})}
-async function writeLocal(next,k,s,prev){
- const lookup=next.legacy?null:await indexRows(next.rows);
- const iv=crypto.getRandomValues(new Uint8Array(12));
- const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(next)));
- const stored=JSON.parse(localStorage.getItem(storeKey)||'null');
- must((stored?.rev||0)===prev,'資料已在其他分頁更新，請重新登入。');
- localStorage.setItem(storeKey,JSON.stringify({lookup,rev:next.rev,salt:s,iv:b64(iv),body:b64(cipher)}))
-}
 async function save(next){
  must(active,'登入逾時。');
- if(cloud)next.rev=(await rpc('save',{next})).rev;else await writeLocal(next,key,salt,db.rev)
+ next.rev=(await rpc('save',{next})).rev
 }
 function resetKeys(){db=null;key=null;token='';salt=null;initialPass=false}
 let lastPing=0;
@@ -392,33 +329,21 @@ function logout(){
  if(cloud&&token)rpc('logout').catch(()=>{});
  generation++;active=false;resetKeys();clearTimeout(lockTimer);
  $('modal').close();$('fields').replaceChildren();$('desk').hidden=$('account').hidden=true;$('login').hidden=false;
- $('migration').hidden=true;$('backup').hidden=true;$('list').replaceChildren();$('login').reset();$('q').value='';['msg','count','page','error','fail'].forEach(i=>txt(i,''));txt('title','管理員登入')
+ $('list').replaceChildren();$('login').reset();$('activationBox').hidden=true;$('q').value='';['msg','count','page','error','fail'].forEach(i=>txt(i,''));txt('title','管理員登入')
 }
 function enter(){
  active=true;lastPing=Date.now();initialPass=false;$('login').hidden=true;$('account').hidden=$('desk').hidden=false;
  txt('title','名冊管理');view(true);touch();
- $('migration').hidden=!db.legacy;$('backup').hidden=!db.conflicts?.length;
- if(db.conflicts?.length)txt('msg','重複編號 '+db.conflicts.length+' 筆已另存，可下載核對。');
 }
-async function current(pass){
- if(cloud)return derive(pass,salt);
- const stored=JSON.parse(localStorage.getItem(storeKey));must(stored,'找不到儲存的名冊。');
- const k=await derive(pass,stored.salt);
- try{
- const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(stored.iv)},k,unb(stored.body));
- return {data:JSON.parse(new TextDecoder().decode(plain)),k,s:stored.salt}
- }catch{throw Error('帳號或密碼不正確。')}
-}
+async function current(pass){return derive(pass,salt)}
 function changePassword(first){
- dialog(first?(cloud?'首次登入，請設定新密碼':'設定測試密碼'):'修改密碼','<p>密碼不可空白，建議使用不易猜到的長密碼。'+(cloud?'':'此密碼用來加密這個瀏覽器的試用資料，與 Google 帳號無關。請使用測試專用密碼。')+'</p><div class="stack">'+(first?'':'<label>目前密碼<input required type="password" autocomplete="current-password" id="old"></label>')+'<label>新密碼<input required type="password" autocomplete="new-password" id="new"></label><label>再次輸入新密碼<input required type="password" autocomplete="new-password" id="confirm"></label></div>','儲存密碼',async()=>{
+ dialog(first?'首次登入，請設定新密碼':'修改密碼','<p>密碼不可空白，建議使用不易猜到的長密碼。</p><div class="stack">'+(first?'':'<label>目前密碼<input required type="password" autocomplete="current-password" id="old"></label>')+'<label>新密碼<input required type="password" autocomplete="new-password" id="new"></label><label>再次輸入新密碼<input required type="password" autocomplete="new-password" id="confirm"></label></div>','儲存密碼',async()=>{
   const pw=$('new').value;must(pw.trim().length,'請輸入新密碼。');if(cloud)must(pw!=='0000','請將預設密碼改成其他密碼。');must(pw===$('confirm').value,'兩次輸入的密碼不同。');
   const prior=first?null:await current($('old').value);
   must(first||pw!==$('old').value,'請換一個新密碼。');
   const s=freshSalt(),k=await derive(pw,s);
   if(cloud){
    const r=await rpc('change',{previous:prior,proof:k,salt:s});token=r.token;db=r.db
-  }else{
-   const next={...db,rev:db.rev+1};await writeLocal(next,k,s,db.rev);db=next;key=k
   }
   salt=s;if(first)enter();txt('msg','密碼已更新。')
  })
@@ -430,19 +355,23 @@ $('login').onsubmit=e=>{e.preventDefault();job(async()=>{
  must(globalThis.crypto?.subtle,'請在電腦用 Chrome 或 Edge 開啟此檔。');
  if(cloud){
   const cfg=await rpc('config');salt=cfg.salt;
-  const r=await rpc('login',{user,proof:cfg.first?pw:await derive(pw,salt)});
+  const activation=$('activation').value.trim();
+  $('activationBox').hidden=!cfg.first;
+  if(cfg.first&&!activation){
+   $('password').value=pw;$('activation').focus();return
+  }
+  $('activation').value='';
+  if(cfg.first)must(pw==='0000','首次啟用請使用預設密碼。');
+  const r=await rpc('login',cfg.first?{user,proof:pw,activation}:{user,proof:await derive(pw,salt)});
+  $('activationBox').hidden=true;
   token=r.token;initialPass=r.first;db=r.db
- }else if(!localStorage.getItem(storeKey)){
-  must(pw==='0000','帳號或密碼不正確。');db=initial();salt=freshSalt();key=await derive(pw,salt);db.rev=1;await writeLocal(db,key,salt,0);initialPass=false
- }else{
-  const r=await current(pw);db=single(r.data);if(JSON.parse(localStorage.getItem(storeKey))?.lookup?.version!==6)db.legacy=true;key=r.k;salt=r.s;initialPass=false
  }
  if(initialPass)changePassword(true);else enter()
 })};
 $('logout').onclick=logout;
 window.addEventListener('pagehide',logout);
 for(const t of ['click','keydown','input'])document.addEventListener(t,touch);
-txt('mode',cloud?'雲端管理':'獨立試用版');
-txt('context',cloud?'僅限授權管理員操作。':'試用資料僅供同一瀏覽器查詢，請勿輸入真實個資。');
-txt('foot',cloud?'閒置 15 分鐘會自動登出。':'清除網站資料後，試用名冊也會移除。');
+txt('mode','雲端管理');
+txt('context','僅限授權管理員操作。');
+txt('foot','閒置 15 分鐘會自動登出。');
 </script></body></html>
