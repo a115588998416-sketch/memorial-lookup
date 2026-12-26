@@ -29,6 +29,19 @@
 #result.many .finishBar button{margin:0;min-width:0;font-size:18px}
 #result.many .match{content-visibility:auto;contain-intrinsic-size:auto 95px}
 @media(max-width:380px){#result.many .finishBar button{padding:6px;font-size:17px}}
+.match .inscription{grid-column:1/-1;min-width:0;border-left:none;border-top:1px solid #c7ded0;padding:10px 0 0;align-self:stretch}
+.match .tablet{font-size:20px;line-height:1.55;white-space:pre-wrap;text-wrap:balance;overflow-wrap:anywhere;margin-top:3px}
+.match .tablet.pending{font-size:17px;color:#52685d}
+.match{row-gap:11px}
+#result.many .match{contain-intrinsic-size:auto 179px}
+.preview.sample{padding:0;background:transparent;margin:12px 0}
+.preview.sample .match{display:grid;border:1px solid #c8ded0;background:#eef6f1;grid-template-columns:94px minmax(0,1fr);padding:12px;gap:10px;margin:10px 0}
+.preview.sample .match div{margin:0;background:transparent;border:0;padding:0}
+.preview.sample .match>div:nth-child(2){border-left:1px solid #c1d7cb;border-radius:0;padding-left:12px}
+.preview.sample .match .inscription{border-top:1px solid #c7ded0;border-radius:0;padding-top:7px}
+.preview.sample .match .number{font-size:26px}
+.preview.sample .match .yang,.preview.sample .match .tablet{font-size:18px}
+@media(max-width:380px){.match .tablet{font-size:18px}.preview.sample .match{grid-template-columns:84px minmax(0,1fr);padding:8px;gap:6px}.preview.sample .match .number{font-size:24px}}
 </style></head><body><header><svg class="land" viewBox="0 0 620 250" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
 <circle cx="462" cy="107" r="35" fill="#ebd493" opacity=".88"/><path fill="#376b5a" d="M0 213 Q76 196 130 169T240 144 Q300 115 333 119T403 137L479 114 Q533 72 562 95T620 77V250H0Z"/><path fill="#23584d" d="M5 219 Q100 167 169 188T344 153Q388 137 412 151 Q450 155 509 130 T620 125V250H0Z"/><path fill="#144940" d="M0 232 Q145 206 206 188T322 186Q400 195 513 158T620 160V250H0Z"/>
 <g fill="none" stroke="#e4ce97" opacity=".46"><path d="M110 220Q263 133 391 185T642 162M110 226Q263 139 391 191T642 168M110 232Q263 145 391 197T642 174M110 238Q263 151 391 203T642 180"/><path d="M335 84l72 0m-41 6h62m92-25h50m-37 6h55"/></g></svg><div class="frame"><div class="topline"><div class="brand"><svg viewBox="0 0 52 40" fill="none" stroke="#ecd8a4" stroke-width="2" aria-hidden="true"><path d="M26 36Q7 20 26 2Q45 20 26 36ZM26 36Q4 32 5 10Q18 13 26 36Q34 13 47 10Q48 32 26 36ZM26 36Q7 40 1 24L9 25M26 36Q45 40 51 24L43 25"/></svg>法會名冊 </div><div class="account"><span id="role"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>訪客</span>
@@ -41,7 +54,7 @@
 <div id="second" hidden><label for="q2">另一位的姓名（選填）</label><p>一位填陽上，一位填往生者，順序不限。</p><input id="q2" maxlength="60" placeholder="請輸入另一位的姓名"></div>
 <div role="alert" id="err"></div><button id="send">查詢編號</button>
 <button class="link" type="button" id="clear" hidden>清除重填</button></form>
-<p class="safe" id="info">同名時會列出所有相符的編號和陽上姓名。</p></div>
+<p class="safe" id="info">每筆結果都會列出編號、陽上及牌位主文。</p></div>
 <dialog id="tips" aria-labelledby="helpTitle"><div class="row"><h2 id="helpTitle">操作範例</h2><button id="exit" aria-label="關閉提示">×</button></div>
 <div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
 <div aria-live="polite" aria-atomic="true" id="slide"></div>
@@ -69,14 +82,30 @@ function dual(on){$('second').hidden=!on;$('add').setAttribute('aria-expanded',S
 function showEntry(){$('rt').textContent='';$('guide').textContent='';$('entry').hidden=false;$('result').hidden=true;$('numbers').replaceChildren();window.scrollTo(0,0)}
 function clearAll(){$('search').reset();dual(false);$('tips').close();showEntry()}
 $('add').onclick=()=>{dual($('second').hidden);if(!$('second').hidden)q2.focus()};
-$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=pages11')};
+$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=result12')};
+function resultCard({id,yang,tablet}){
+ const el=document.createElement('article');
+ el.className='match';
+ el.innerHTML='<div><small>牌位編號</small><div class="number"></div></div><div><small>陽上</small><div class="yang"></div></div><div class="inscription"><small>牌位主文</small><div class="tablet"></div></div>';
+ el.querySelector('.number').textContent=id;
+ el.querySelector('.yang').textContent=yang||'請洽服務台';
+ const body=el.querySelector('.tablet');
+ body.textContent=tablet||(tablet===undefined?'暫未提供':tablet===null?'請洽服務台核對':'尚未填寫');
+ body.classList.toggle('pending',!tablet);
+ return el
+}
 const slides=[
  '<h3>1　輸入一個姓名</h3><p>輸入「王小明」即可，姓名中間的「公」可以略過。也可以分開輸入「王 小 明」。</p><div class="preview">牌位上寫著「顯考王公小明大人」<div>往生者姓名<strong>王小明</strong></div></div>',
- '<h3>2　按「查詢編號」</h3><p>輸入「王小明」或「王小帥」其中一人就可以。若同名，會列出所有相符的編號及陽上。</p><div class="preview">陽上<strong>王小帥</strong>往生者<strong>王小明</strong></div>',
- '<h3>3　核對陽上，再記下編號</h3><p>例如查「王小明」找到兩筆，陽上是「王小帥」的那筆，編號就是 A-901。</p><div class="preview"><div class="pair"><strong>A-901</strong>陽上　王小帥</div><div class="pair"><strong>B-902</strong>陽上　王小美</div></div><p>查完按「完成並清除」。</p>'
+ '<h3>2　按「查詢編號」</h3><p>輸入「王小明」或「王小帥」其中一人就可以。同名時，每一筆都會顯示編號、陽上及牌位主文。</p><div class="preview">陽上<strong>王小帥</strong>往生者<strong>王小明</strong></div>',
+ '<h3>3　核對陽上和主文</h3><p>查「王小明」找到兩筆。若陽上是「王小帥」，請記下 A-901。</p><div class="preview sample"></div><p>查完按「完成並清除」。</p>'
 ];
 function tip(n){
- step=n;$('slide').innerHTML=slides[n];$('prev').hidden=n===0;$('next').textContent=n===2?'知道了，關閉提示':'下一步';
+ step=n;$('slide').innerHTML=slides[n];
+ if(n===2){
+  const sample=$('slide').querySelector('.sample');
+  sample.append(resultCard({id:'A-901',yang:'王小帥',tablet:'顯考王公小明大人'}),resultCard({id:'B-902',yang:'王小美',tablet:'顯考王公小明大人／王氏歷代祖先'}))
+ }
+ $('prev').hidden=n===0;$('next').textContent=n===2?'知道了，關閉提示':'下一步';
  document.querySelectorAll('.steps i').forEach((el,i)=>el.classList.toggle('on',i<=n));$('tips').scrollTop=0
 }
 $('teach').onclick=()=>{tip(0);$('tips').showModal()};
@@ -105,16 +134,10 @@ $('search').onsubmit=async e=>{
   if(mark!==serial)return;
   if(!rows.length)return err('查無相符編號，請核對姓名或洽服務台。',q);
   $('result').classList.toggle('many',rows.length>4);
-  $('rt').textContent=rows.length===1?'查到 1 筆資料':'查到 '+rows.length+' 筆，請核對陽上';
-  $('guide').textContent=rows.length>1?'請核對陽上和編號。若仍無法確認，請洽服務台。':'請記下英文字母和三位數字。';
+  $('rt').textContent=rows.length===1?'查到 1 筆資料':'查到 '+rows.length+' 筆資料';
+  $('guide').textContent=rows.length>1?'核對陽上和主文後，請記下編號。':'核對陽上和主文後，請記下編號。';
   const list=document.createDocumentFragment();
-  for(const {id,yang} of rows){
-   const el=document.createElement('div');el.className='match';
-   el.innerHTML='<div><small>牌位編號</small><div class="number"></div></div><div><small>陽上</small><div class="yang"></div></div>';
-   el.querySelector('.number').textContent=id;
-   el.querySelector('.yang').textContent=yang||'請洽服務台';
-   list.append(el)
-  }
+  for(const row of rows)list.append(resultCard(row))
   $('numbers').replaceChildren(list)
   $('entry').hidden=true;$('result').hidden=false;window.scrollTo(0,0);$('rt').focus({preventScroll:true})
  }catch(e){if(mark===serial)err(e.message.startsWith('請')||e.message.startsWith('查詢太')||e.message.startsWith('符合')?e.message:'暫時無法查詢，請稍後重試。',q)}

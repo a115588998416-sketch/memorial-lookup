@@ -51,7 +51,7 @@ textarea#f2{display:block;width:100%;border:1px solid #95ada4;border-radius:10px
 <label>密碼<input id="password" required type="password" autocomplete="off" placeholder="請輸入密碼"></label>
 <label id="activationBox" hidden>一次性啟用碼<input id="activation" type="password" autocomplete="off"><small>首次登入請輸入「登入設定」工作表 B2 的啟用碼，再按登入。</small></label><div class="err" id="fail"  role="alert"></div><button class="go">登入</button></div></form>
 <section class="card" id="desk" hidden>
-<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=pages11" id="guestLink">前往訪客查詢 ↗</a></div>
+<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=result12" id="guestLink">前往訪客查詢 ↗</a></div>
 <div class="tools"><button id="upload">↑ 上傳 Excel</button><button id="download">↓ 下載最新名冊</button><button class="go" id="add">＋ 新增資料</button></div>
 <input id="file" type="file" accept=".xlsx" hidden>
 <p class="muted">可直接上傳整份 Excel。下載含私人聯絡資料，請妥善保管。</p>
@@ -70,7 +70,7 @@ textarea#f2{display:block;width:100%;border:1px solid #95ada4;border-radius:10px
 <div class="navButtons"><button type="button" id="first" data-to="first">第一頁</button><button type="button" id="prev" data-to="prev">上一頁</button><button type="button" id="next" data-to="next">下一頁</button><button type="button" id="last" data-to="last">最後一頁</button></div>
 <form class="jumpPage" novalidate><label>跳到第<input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" aria-label="目標頁碼" aria-describedby="errorBottom">頁</label><button class="go" type="submit">前往</button></form>
 <div id="errorBottom" class="pageError" role="alert"></div></nav></section>
-<footer id="foot"></footer><div class="back"><a href="./?v=pages11" id="guestBack">← 返回訪客查詢</a></div></main>
+<footer id="foot"></footer><div class="back"><a href="./?v=result12" id="guestBack">← 返回訪客查詢</a></div></main>
 <dialog id="modal" aria-labelledby="heading"><form id="action" method="post"><h2 id="heading"></h2><div id="fields"></div><div class="err" id="error" role="alert"></div><div class="actions"><button type="button" id="cancel">取消</button><button id="ok" class="go">確定</button></div></form></dialog><div id="busy" hidden><span>處理中，請稍候…</span></div>
 <script>/*The MIT License (MIT)
 
@@ -189,7 +189,7 @@ const unnumbered=['位置代碼','陽上署名','牌位主文','版組','右起�
 const unnumberedId=x=>/^U\d+-\d+$/.test(x);
 const idOK=x=>/^[A-Z]-\d{3}$/.test(x)||unnumberedId(x);
 function supportedId(id){
- if(version<10&&/^[C-Z]-/.test(id))throw Error('Google 後端尚未支援 '+id+'。請更新至第 11 版，再重新整理管理員頁面。')
+ if(version<10&&/^[C-Z]-/.test(id))throw Error('Google 後端尚未支援 '+id+'。請更新至第 12 版，再重新整理管理員頁面。')
 }
 const norm=x=>x.normalize('NFKC').replace(/\s+/g,'').toLowerCase();
 const txt=(id,t)=>$(id).textContent=t;
@@ -251,7 +251,7 @@ function refreshTrashTools(deleted){
 }
 $('emptyTrash').onclick=()=>{
  if(!active||!trash||picking||waiting||norm($('q').value))return;
- if(version<9){txt('msg','請先將 Google Apps Script 更新至第 11 版，再重新登入。');return}
+ if(version<9){txt('msg','請先將 Google Apps Script 更新至第 12 版，再重新登入。');return}
  const count=db.rows.filter(r=>r.deleted).length,rev=db.rev;
  if(!count)return;
  const stamp=generation;
@@ -423,7 +423,7 @@ function edit(record){
  const v=record?.v||names.map(()=>'');
  const label=['編號','陽上姓名','牌位主文（含往生者姓名）','補充往生者姓名（選填）','主聯絡人','聯絡電話','聯絡地址'];
  const field=i=>i===2?'<label>'+label[i]+'<textarea id="f2" rows="2" maxlength="1500" placeholder="例如 顯考王公小明大人">'+esc(v[i])+'</textarea></label>':'<label>'+label[i]+'<input id="f'+i+'" value="'+esc(v[i])+'" maxlength="1500" autocomplete="off" '+(i===0?'required placeholder="例如 C-001（A 至 Z）" '+(record?'readonly':''):'')+'></label>';
- dialog(record?'查看與修改':'新增資料','<p>陽上姓名會顯示在訪客查詢結果，請勿填入電話或地址。多人用「、」或「／」隔開。</p>'+(version>=11?'<p>主文已有往生者姓名，就不用重填。</p>':'<p>訪客查詢目前使用舊版規則。更新 Google 後端到第 11 版，即可直接查主文。</p>')+'<div class="stack">'+[0,1,2,3].map(field).join('')+'<div class="two">'+field(4)+field(5)+'</div>'+field(6)+'</div>',record?'儲存修改':'確認新增',async()=>{
+ dialog(record?'查看與修改':'新增資料','<p>訪客可看到編號、陽上和牌位主文。電話、地址請填在下方專用欄位。多人用「、」或「／」隔開。</p>'+(version>=11?'<p>主文已有往生者姓名，就不用重填。</p>':'<p>訪客查詢目前使用舊版規則。更新 Google 後端到第 12 版，即可直接查主文。</p>')+'<div class="stack">'+[0,1,2,3].map(field).join('')+'<div class="two">'+field(4)+field(5)+'</div>'+field(6)+'</div>',record?'儲存修改':'確認新增',async()=>{
   const nv=v.slice();for(let i=0;i<7;i++)nv[i]=$('f'+i).value.trim();nv[0]=nv[0].normalize('NFKC').toUpperCase();
   must(idOK(nv[0]),'請輸入一個英文字母、連字號和三位數字，例如 C-001，或輸入卷首位置代碼。');
   supportedId(nv[0]);
@@ -515,7 +515,7 @@ $('file').onchange=()=>{
    const changes=[];r.v=r.v.map((v,i)=>{if(v&&v!==prior.v[i])changes.push(names[i]);return v||prior.v[i]});
    if(changes.length)diff.push({r,changes});else same++
   }
-  dialog('核對匯入內容','<div class="parts"><b>讀取 '+sheets.length+' 張工作表，共 '+data.length+' 筆</b><br>'+esc(sheets.join('　'))+(skipped.length?'<p class="muted">不匯入的工作表　'+esc(skipped.join('、'))+'</p>':'')+'</div><div class="note">新增 '+fresh.length+' 筆　相同 '+same+' 筆<br>有差異 '+diff.length+' 筆　已刪除略過 '+hidden+' 筆</div>'+(diff.length?'<ol id="changes">'+diff.map(x=>'<li>'+esc(x.r.v[0])+'　'+esc(x.changes.join('、'))+'</li>').join('')+'</ol><label class="row"><input id="replace" type="checkbox">另更新這 '+diff.length+' 筆有差異的資料</label>':'')+'<p>訪客可看到相符編號及陽上姓名，請先核對陽上欄位。保留其他編號。Excel 的空白欄不會清除現有資料。</p>','確認匯入',async()=>{
+  dialog('核對匯入內容','<p>請確認陽上和牌位主文中沒有電話或地址。這兩欄會顯示給查詢者。</p><div class="parts"><b>讀取 '+sheets.length+' 張工作表，共 '+data.length+' 筆</b><br>'+esc(sheets.join('　'))+(skipped.length?'<p class="muted">不匯入的工作表　'+esc(skipped.join('、'))+'</p>':'')+'</div><div class="note">新增 '+fresh.length+' 筆　相同 '+same+' 筆<br>有差異 '+diff.length+' 筆　已刪除略過 '+hidden+' 筆</div>'+(diff.length?'<ol id="changes">'+diff.map(x=>'<li>'+esc(x.r.v[0])+'　'+esc(x.changes.join('、'))+'</li>').join('')+'</ol><label class="row"><input id="replace" type="checkbox">另更新這 '+diff.length+' 筆有差異的資料</label>':'')+'<p>訪客可看到相符編號及陽上姓名，請先核對陽上欄位。保留其他編號。Excel 的空白欄不會清除現有資料。</p>','確認匯入',async()=>{
    const apply=$('replace')?.checked,replace=apply?new Map(diff.map(x=>[x.r.v[0],x.r])):new Map();
    if(!fresh.length&&!replace.size){txt('msg','名冊沒有變動。');return}
    await update((rows,n)=>n.rows=fresh.concat(rows.map(r=>replace.get(r.v[0])||r)),'已新增 '+fresh.length+' 筆，更新 '+replace.size+' 筆。')
@@ -544,7 +544,7 @@ async function exportBook(ev={name:"法會",rows:db.rows}){
  txt('msg','已產生 Excel，共 '+ev.rows.filter(r=>!r.deleted).length+' 筆。')
 }
 $('download').onclick=()=>job(exportBook);
-$('help').onclick=()=>dialog('操作提示','<p>1. 編號可用 A 到 Z，例如 C-001、D-002。按「新增資料」，或直接上傳整份 Excel。核對預覽後再匯入。</p><p>2. 陽上用全名。查往生者可依序輸入主文中的姓名，例如「王小明」可找到「顯考王公小明大人」。訪客查主文需使用第 11 版後端。</p><p>3. 按「修改」可變更資料。刪除後可從「已刪除」還原。卷首位置代碼只供內部核對。</p><p>清單上下方都能換頁。輸入頁碼按「前往」或 Enter，也可以直接按「最後一頁」。</p><p>按「批次刪除」可跨頁勾選。要刪除全部，先清空搜尋欄，再勾「全選所有頁」。有搜尋條件時，全選只會選到相符資料。到「已刪除」按「批次還原」可一次復原多筆。清空垃圾桶後將無法從網站還原，原編號可重新使用。</p><p>4. 按「下載最新名冊」可取得所有有效資料，內含聯絡資訊，請勿公開。</p>','知道了',async()=>{});
+$('help').onclick=()=>dialog('操作提示','<p>1. 編號可用 A 到 Z，例如 C-001、D-002。按「新增資料」，或直接上傳整份 Excel。核對預覽後再匯入。</p><p>2. 陽上用全名。查往生者可依序輸入主文中的姓名，例如「王小明」可找到「顯考王公小明大人」。第 12 版後端會一併顯示編號、陽上和牌位主文。</p><p>3. 按「修改」可變更資料。刪除後可從「已刪除」還原。卷首位置代碼只供內部核對。</p><p>清單上下方都能換頁。輸入頁碼按「前往」或 Enter，也可以直接按「最後一頁」。</p><p>按「批次刪除」可跨頁勾選。要刪除全部，先清空搜尋欄，再勾「全選所有頁」。有搜尋條件時，全選只會選到相符資料。到「已刪除」按「批次還原」可一次復原多筆。清空垃圾桶後將無法從網站還原，原編號可重新使用。</p><p>4. 按「下載最新名冊」可取得所有有效資料，內含聯絡資訊，請勿公開。</p>','知道了',async()=>{});
 let salt,key,token='',initialPass=false;
 const freshSalt=()=>b64(crypto.getRandomValues(new Uint8Array(16)));
 async function derive(password,s){
@@ -574,7 +574,7 @@ function conceal(){
 function enter(){
  active=true;lastPing=Date.now();initialPass=false;rememberSession();$('login').hidden=true;$('account').hidden=$('desk').hidden=false;
  txt('title','名冊管理');view(true);touch();
- txt('foot',version<9?'Google 後端更新至第 11 版後，即可清空垃圾桶及重整後保持登入。':remembered?'同一分頁重整可保持登入。閒置 15 分鐘會自動登出。':'無法使用分頁儲存空間，重整後需要重新登入。');
+ txt('foot',version<9?'Google 後端更新至第 12 版後，即可清空垃圾桶及重整後保持登入。':remembered?'同一分頁重整可保持登入。閒置 15 分鐘會自動登出。':'無法使用分頁儲存空間，重整後需要重新登入。');
 }
 async function current(pass){return derive(pass,salt)}
 function changePassword(first){
