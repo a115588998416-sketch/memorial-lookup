@@ -51,7 +51,7 @@ textarea#f2{display:block;width:100%;border:1px solid #95ada4;border-radius:10px
 <label>密碼<input id="password" required type="password" autocomplete="off" placeholder="請輸入密碼"></label>
 <label id="activationBox" hidden>一次性啟用碼<input id="activation" type="password" autocomplete="off"><small>首次登入請輸入「登入設定」工作表 B2 的啟用碼，再按登入。</small></label><div class="err" id="fail"  role="alert"></div><button class="go">登入</button></div></form>
 <section class="card" id="desk" hidden>
-<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=result12" id="guestLink">前往訪客查詢 ↗</a></div>
+<div class="bar"><div class="counter" id="count"></div><a class="jump" href="./?v=append13" id="guestLink">前往訪客查詢 ↗</a></div>
 <div class="tools"><button id="upload">↑ 上傳 Excel</button><button id="download">↓ 下載最新名冊</button><button class="go" id="add">＋ 新增資料</button></div>
 <input id="file" type="file" accept=".xlsx" hidden>
 <p class="muted">可直接上傳整份 Excel。下載含私人聯絡資料，請妥善保管。</p>
@@ -70,7 +70,7 @@ textarea#f2{display:block;width:100%;border:1px solid #95ada4;border-radius:10px
 <div class="navButtons"><button type="button" id="first" data-to="first">第一頁</button><button type="button" id="prev" data-to="prev">上一頁</button><button type="button" id="next" data-to="next">下一頁</button><button type="button" id="last" data-to="last">最後一頁</button></div>
 <form class="jumpPage" novalidate><label>跳到第<input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" aria-label="目標頁碼" aria-describedby="errorBottom">頁</label><button class="go" type="submit">前往</button></form>
 <div id="errorBottom" class="pageError" role="alert"></div></nav></section>
-<footer id="foot"></footer><div class="back"><a href="./?v=result12" id="guestBack">← 返回訪客查詢</a></div></main>
+<footer id="foot"></footer><div class="back"><a href="./?v=append13" id="guestBack">← 返回訪客查詢</a></div></main>
 <dialog id="modal" aria-labelledby="heading"><form id="action" method="post"><h2 id="heading"></h2><div id="fields"></div><div class="err" id="error" role="alert"></div><div class="actions"><button type="button" id="cancel">取消</button><button id="ok" class="go">確定</button></div></form></dialog><div id="busy" hidden><span>處理中，請稍候…</span></div>
 <script>/*The MIT License (MIT)
 
@@ -401,21 +401,21 @@ function tabletMatch_(body,query){
  return false
 }
 
-function view(reset=false){
+function view(reset=false,showLast=false){
  if(reset){stopPicking();page=0;trash=false;$('q').value=''}
  const rows=db.rows,deleted=rows.filter(r=>r.deleted).length;
  txt('count','有效 '+(rows.length-deleted)+' 筆');txt('trash',trash?'返回名冊':'已刪除（'+deleted+'）');
  const key=norm($('q').value),show=rows.filter(r=>!!r.deleted===trash&&(!key||r.v.some(v=>norm(v).includes(key))||tabletMatch_(r.v[2],key)));
- const pages=Math.max(1,Math.ceil(show.length/10));page=Math.min(pages-1,Math.max(0,page));
+ const pages=Math.max(1,Math.ceil(show.length/10));page=showLast?pages-1:Math.min(pages-1,Math.max(0,page));
  $('list').innerHTML=show.slice(page*10,page*10+10).map(({v})=>'<div class="item">'+referenceCell(v[0])+'<div><small>陽上</small>'+esc(v[1]||'未填寫')+'</div><div><small>'+(v[2]||!v[3]?'牌位主文':'往生者')+'</small>'+esc(v[2]||v[3]||'未填寫')+(v[2]&&v[3]&&v[2]!==v[3]?'<small>補充姓名</small>'+esc(v[3]):'')+'</div><div class="row" data-id="'+esc(v[0])+'">'+(trash?'<button data-cmd="restore">還原</button>':'<button data-cmd="edit">修改</button><button class="red" data-cmd="delete">刪除</button>')+'</div>'+contactDetails(v)+'</div>').join('')||'<p class="note">'+(key?'找不到符合的資料。':trash?'目前沒有已刪除的資料。':'尚無資料。請上傳 Excel 或新增一筆資料。')+'</p>';
  refreshTrashTools(deleted);matching=show.map(r=>r.v[0]);refreshBatch();
  updatePager(show.length,pages)
 }
-async function update(change,message){
+async function update(change,message,showLast=false){
  const next=JSON.parse(JSON.stringify(db));change(next.rows,next);
  
  await save(next);if(!active)return;
- db=next;view(true);txt('msg',message)
+ db=next;view(true,showLast);txt('msg',message)
 }
 
 $('q').oninput=()=>{if(picked.size){picked.clear();txt('msg','搜尋條件已變更，請重新勾選。')}page=0;view()};$('trash').onclick=()=>{stopPicking();trash=!trash;page=0;$('q').value='';view();txt('msg','')};
@@ -429,7 +429,7 @@ function edit(record){
   supportedId(nv[0]);
   must(nv[1]||nv[2]||nv[3],'請至少填寫一個姓名或牌位主文。');
   must(record||!db.rows.some(r=>r.v[0]===nv[0]),'這個編號已使用，請查看原資料或已刪除清單。');
-  await update(rows=>{if(record)rows.find(r=>r.v[0]===nv[0]).v=nv;else rows.unshift({v:nv,deleted:false})},nv[0]+(record?' 已更新。':' 已新增。'))
+  await update(rows=>{if(record)rows.find(r=>r.v[0]===nv[0]).v=nv;else rows.push({v:nv,deleted:false})},nv[0]+(record?' 已更新。':' 已新增至名冊最下方。'),!record)
  })
 }
 $('add').onclick=()=>edit();
@@ -515,10 +515,10 @@ $('file').onchange=()=>{
    const changes=[];r.v=r.v.map((v,i)=>{if(v&&v!==prior.v[i])changes.push(names[i]);return v||prior.v[i]});
    if(changes.length)diff.push({r,changes});else same++
   }
-  dialog('核對匯入內容','<p>請確認陽上和牌位主文中沒有電話或地址。這兩欄會顯示給查詢者。</p><div class="parts"><b>讀取 '+sheets.length+' 張工作表，共 '+data.length+' 筆</b><br>'+esc(sheets.join('　'))+(skipped.length?'<p class="muted">不匯入的工作表　'+esc(skipped.join('、'))+'</p>':'')+'</div><div class="note">新增 '+fresh.length+' 筆　相同 '+same+' 筆<br>有差異 '+diff.length+' 筆　已刪除略過 '+hidden+' 筆</div>'+(diff.length?'<ol id="changes">'+diff.map(x=>'<li>'+esc(x.r.v[0])+'　'+esc(x.changes.join('、'))+'</li>').join('')+'</ol><label class="row"><input id="replace" type="checkbox">另更新這 '+diff.length+' 筆有差異的資料</label>':'')+'<p>訪客可看到相符編號及陽上姓名，請先核對陽上欄位。保留其他編號。Excel 的空白欄不會清除現有資料。</p>','確認匯入',async()=>{
+  dialog('核對匯入內容','<p>請確認陽上和牌位主文中沒有電話或地址。這兩欄會顯示給查詢者。</p><div class="parts"><b>讀取 '+sheets.length+' 張工作表，共 '+data.length+' 筆</b><br>'+esc(sheets.join('　'))+(skipped.length?'<p class="muted">不匯入的工作表　'+esc(skipped.join('、'))+'</p>':'')+'</div><div class="note">新增 '+fresh.length+' 筆　相同 '+same+' 筆<br>有差異 '+diff.length+' 筆　已刪除略過 '+hidden+' 筆</div>'+(diff.length?'<ol id="changes">'+diff.map(x=>'<li>'+esc(x.r.v[0])+'　'+esc(x.changes.join('、'))+'</li>').join('')+'</ol><label class="row"><input id="replace" type="checkbox">另更新這 '+diff.length+' 筆有差異的資料</label>':'')+'<p>新資料會依匯入順序加到名冊最下方。更新既有編號會保留原位置。Excel 的空白欄不會清除現有資料。</p>','確認匯入',async()=>{
    const apply=$('replace')?.checked,replace=apply?new Map(diff.map(x=>[x.r.v[0],x.r])):new Map();
    if(!fresh.length&&!replace.size){txt('msg','名冊沒有變動。');return}
-   await update((rows,n)=>n.rows=fresh.concat(rows.map(r=>replace.get(r.v[0])||r)),'已新增 '+fresh.length+' 筆，更新 '+replace.size+' 筆。')
+   await update((rows,n)=>n.rows=rows.map(r=>replace.get(r.v[0])||r).concat(fresh),'已新增 '+fresh.length+' 筆，更新 '+replace.size+' 筆。')
   })
  })
 };

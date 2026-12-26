@@ -82,7 +82,7 @@ function dual(on){$('second').hidden=!on;$('add').setAttribute('aria-expanded',S
 function showEntry(){$('rt').textContent='';$('guide').textContent='';$('entry').hidden=false;$('result').hidden=true;$('numbers').replaceChildren();window.scrollTo(0,0)}
 function clearAll(){$('search').reset();dual(false);$('tips').close();showEntry()}
 $('add').onclick=()=>{dual($('second').hidden);if(!$('second').hidden)q2.focus()};
-$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=result12')};
+$('admin').onclick=()=>{clearAll();location.assign('./admin.html?v=append13')};
 function resultCard({id,yang,tablet}){
  const el=document.createElement('article');
  el.className='match';
